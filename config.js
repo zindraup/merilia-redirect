@@ -11,7 +11,7 @@ var CONFIG = /*CONFIG-START*/{
   "bio": "MERILIA évolue à la croisée de la pop et de la drum and bass. Inspirée par l’intensité de Mylène Farmer et l’énergie brute de la scène électro, elle façonne un univers aérien, dark et sensuel, où chaque morceau oscille entre vertige et apesanteur.",
   "socials": {
     "instagram": "https://instagram.com/merilia_dnb",
-    "tiktok": "https://tiktok.com/@merilia_dnb"
+    "tiktok": "https://tiktok.com/@merilia__dnb"
   },
   "presaveApi": "https://script.google.com/macros/s/AKfycbyKzkcj_uCQzfkTubH6LJ9H_Q67q0x4SKi_5qnlpc6QfKcIgbvPrnBgZvov7v9hyqm8/exec",
   "releases": [

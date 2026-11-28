@@ -25,7 +25,7 @@ var CONFIG = /*CONFIG-START*/{
     {
       "id": "accelere",
       "title": "Accélère",
-      "cover": "cover_accelere.jpg",
+      "cover": "cover_accelere.jpg?v=mx0oan6p",
       "releaseDate": "2026-10-15T22:00:00.000Z",
       "links": {
         "spotify": "https://spotify.openinapp.co/wvp2w",
@@ -73,5 +73,5 @@ var CONFIG = /*CONFIG-START*/{
       }
     }
   ],
-  "updatedAt": "2026-11-28T17:16:57.611Z"
+  "updatedAt": "2026-11-28T17:17:14.594Z"
 }/*CONFIG-END*/;

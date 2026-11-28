@@ -16,6 +16,13 @@ var CONFIG = /*CONFIG-START*/{
   "presaveApi": "https://script.google.com/macros/s/AKfycbyKzkcj_uCQzfkTubH6LJ9H_Q67q0x4SKi_5qnlpc6QfKcIgbvPrnBgZvov7v9hyqm8/exec",
   "releases": [
     {
+      "id": "subtil",
+      "title": "SUBTIL",
+      "releaseDate": "2026-12-09T23:00:00.000Z",
+      "links": {},
+      "cover": "cover_subtil.jpg"
+    },
+    {
       "id": "accelere",
       "title": "Accélère",
       "cover": "cover_accelere.jpg",
@@ -65,5 +72,6 @@ var CONFIG = /*CONFIG-START*/{
         "qobuz": "https://openinapp.link/qobuz"
       }
     }
-  ]
+  ],
+  "updatedAt": "2026-11-28T16:05:42.296Z"
 }/*CONFIG-END*/;

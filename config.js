@@ -41,7 +41,7 @@ var CONFIG = /*CONFIG-START*/{
     {
       "id": "detail",
       "title": "Détail",
-      "cover": "cover_detail.jpg?v=mx0oaa2y",
+      "cover": "cover_detail.jpg?v=mx0v7bhe",
       "releaseDate": "",
       "year": "2026",
       "links": {
@@ -73,5 +73,5 @@ var CONFIG = /*CONFIG-START*/{
       }
     }
   ],
-  "updatedAt": "2026-11-28T20:30:14.311Z"
+  "updatedAt": "2026-11-28T20:30:36.770Z"
 }/*CONFIG-END*/;

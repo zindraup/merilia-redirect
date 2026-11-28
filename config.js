@@ -58,7 +58,7 @@ var CONFIG = /*CONFIG-START*/{
     {
       "id": "envie",
       "title": "Envie",
-      "cover": "cover_envie.jpg",
+      "cover": "cover_envie.jpg?v=mx0wa530",
       "releaseDate": "",
       "year": "2026",
       "links": {
@@ -73,5 +73,5 @@ var CONFIG = /*CONFIG-START*/{
       }
     }
   ],
-  "updatedAt": "2026-11-28T20:30:36.770Z"
+  "updatedAt": "2026-11-28T21:00:48.060Z"
 }/*CONFIG-END*/;

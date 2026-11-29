@@ -44,6 +44,17 @@
 
   const tri = () => Math.random() + Math.random() - 1; // bruit triangulaire ±1
 
+  // Table de bruit triangulaire tirée une fois : bien plus rapide que deux
+  // Math.random() par pixel. Chaque ligne y démarre à un endroit au hasard,
+  // donc aucun motif répété n'est visible.
+  const NOISE_SIZE = 1 << 16, NOISE_MASK = NOISE_SIZE - 1;
+  const NOISE = new Float32Array(NOISE_SIZE);
+  for (let k = 0; k < NOISE_SIZE; k++) NOISE[k] = tri();
+
+  // Ombres tramées : calculées à cette densité max (ce sont de grands flous,
+  // pas besoin de la pleine définition des écrans Retina — 4× moins de calcul)
+  const AURA_MAX_DPR = 1;
+
   // ─── LUEUR DU FOND + MASQUE DU GRAIN ────────────────────
   function setupBackground() {
     const amb = document.querySelector('.bg-ambient');
@@ -70,16 +81,21 @@
       const inv = 1 / (sigma * sigma);
       const img = ctx.createImageData(w, h);
       const d = img.data;
+      // La gaussienne se sépare : exp(-(dx²+dy²)) = exp(-dx²) × exp(-dy²).
+      // On calcule une fois par colonne et par ligne au lieu d'une fois par pixel.
+      const ex = new Float32Array(w);
+      for (let x = 0; x < w; x++) ex[x] = Math.exp(-(x - cx) * (x - cx) * inv);
+      const dr = GLOW[0] - BG[0], dg = GLOW[1] - BG[1], db = GLOW[2] - BG[2];
       let i = 0;
       for (let y = 0; y < h; y++) {
-        const dy2 = (y - cy) * (y - cy);
+        const ay = GLOW_ALPHA * Math.exp(-(y - cy) * (y - cy) * inv);
+        let k = (Math.random() * NOISE_SIZE) | 0;
         for (let x = 0; x < w; x++, i += 4) {
-          const dx = x - cx;
-          const a = GLOW_ALPHA * Math.exp(-(dx * dx + dy2) * inv);
-          const n = tri();
-          d[i]     = BG[0] + (GLOW[0] - BG[0]) * a + n;
-          d[i + 1] = BG[1] + (GLOW[1] - BG[1]) * a + n;
-          d[i + 2] = BG[2] + (GLOW[2] - BG[2]) * a + n;
+          const a = ay * ex[x];
+          const n = NOISE[k++ & NOISE_MASK];
+          d[i]     = BG[0] + dr * a + n;
+          d[i + 1] = BG[1] + dg * a + n;
+          d[i + 2] = BG[2] + db * a + n;
           d[i + 3] = 255;
         }
       }
@@ -217,7 +233,8 @@
     let i = 0;
     for (let y = 0; y < H; y++) {
       const py = y / dpr - PAD - h / 2;
-      for (let x = 0; x < W; x++, i += 4) {
+      let k = (Math.random() * NOISE_SIZE) | 0;
+      for (let x = 0; x < W; x++, i += 4, k++) {
         const px = x / dpr - PAD - w / 2;
         const dist = sdRect(px, py, w, h, radius);
         if (dist <= 0) continue;                              // comme box-shadow : rien sous l'élément
@@ -231,11 +248,16 @@
         // (limité dans les zones presque transparentes, sinon on devinerait le bord de l'image)
         const amp = Math.min(1.2 * 255 / Math.max(Math.abs(cg - SHADOW_BG), 12), 1 + a * 255 * 3);
         d[i] = cr; d[i + 1] = cg; d[i + 2] = cb;
-        d[i + 3] = a * 255 + tri() * amp;
+        d[i + 3] = a * 255 + NOISE[k & NOISE_MASK] * amp;
       }
     }
     ctx.putImageData(img, 0, 0);
-    return cv.toDataURL('image/png');
+    // Image encodée hors du fil principal (toBlob) et servie par une URL blob:
+    // plus léger qu'une longue URL data: en base64
+    return new Promise((resolve) => {
+      if (!cv.toBlob) { resolve(cv.toDataURL('image/png')); return; }
+      cv.toBlob(b => resolve(b ? URL.createObjectURL(b) : cv.toDataURL('image/png')), 'image/png');
+    });
   }
 
   function setupAura(el) {
@@ -245,7 +267,7 @@
     function draw() {
       const w = el.offsetWidth, h = el.offsetHeight;
       if (!w || !h) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, AURA_MAX_DPR);
       const rcss = getComputedStyle(el).borderTopLeftRadius || '0';
       let radius = parseFloat(rcss) || 0;
       if (rcss.trim().endsWith('%')) radius = Math.min(w, h) * radius / 100; // ex. pochette ronde (50 %)
@@ -255,14 +277,19 @@
       if (!auraCache.has(key)) {
         const r = renderAura(st.rest, w, h, dpr, radius), hv = renderAura(st.hover, w, h, dpr, radius);
         if (!r || !hv) return;
-        auraCache.set(key, { rest: r, hover: hv });
+        // les éléments de même taille partagent les mêmes images (même pendant le calcul)
+        auraCache.set(key, Promise.all([r, hv]));
       }
-      const { rest, hover } = auraCache.get(key);
-      el.style.setProperty('--aura-pad', PAD + 'px');
-      el.style.setProperty('--aura-rest', `url(${rest})`);
-      el.style.setProperty('--aura-hover', `url(${hover})`);
-      el.classList.add('has-aura');
+      const token = ++drawToken;
+      auraCache.get(key).then(([rest, hover]) => {
+        if (token !== drawToken) return; // l'élément a changé de taille entre-temps
+        el.style.setProperty('--aura-pad', PAD + 'px');
+        el.style.setProperty('--aura-rest', `url(${rest})`);
+        el.style.setProperty('--aura-hover', `url(${hover})`);
+        el.classList.add('has-aura');
+      });
     }
+    let drawToken = 0;
 
     // Recalcule si la taille de l'élément change (fenêtre, police chargée, etc.)
     let t = 0, last = el.offsetWidth + 'x' + el.offsetHeight;

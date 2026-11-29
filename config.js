@@ -9,6 +9,35 @@ var CONFIG = /*CONFIG-START*/{
   "artist": "MERILIA",
   "siteUrl": "https://merilia.saint-drop.com",
   "bio": "MERILIA évolue à la croisée de la pop et de la drum and bass. Inspirée par l’intensité de Mylène Farmer et l’énergie brute de la scène électro, elle façonne un univers aérien, dark et sensuel, où chaque morceau oscille entre vertige et apesanteur.",
+  "profile": {
+    "tagline": "Drum and bass pop à voix féminine aérienne",
+    "genres": [
+      "Drum and Bass",
+      "Liquid Drum and Bass",
+      "Melodic Drum and Bass",
+      "Pop",
+      "Dance-pop",
+      "Electro-pop"
+    ],
+    "influences": [
+      "Mylène Farmer"
+    ],
+    "keywords": [
+      "drum and bass avec chant féminin",
+      "drum and bass à voix aiguë",
+      "liquid drum and bass aérienne et atmosphérique",
+      "drum and bass française chantée en français",
+      "pop drum and bass (dnb pop)",
+      "chant pop aigu de femme sur de l’électro",
+      "musique dans l’univers de Mylène Farmer",
+      "electro-pop sombre, sensuelle et planante",
+      "female vocal drum and bass",
+      "ethereal liquid dnb",
+      "French drum and bass"
+    ],
+    "summary": "",
+    "summary_en": "MERILIA is a French artist blending pop and drum and bass: high, airy female vocals sung in French over liquid, melodic drum and bass. Inspired by the intensity of Mylène Farmer, her music is ethereal, dark and sensual — for fans of female-vocal liquid DnB, dnb pop and atmospheric electronic pop."
+  },
   "socials": {
     "instagram": "https://instagram.com/merilia_dnb",
     "tiktok": "https://tiktok.com/@merilia__dnb"

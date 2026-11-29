@@ -5,17 +5,23 @@
   <!-- Page générée depuis release-template.html par admin.html — ne pas modifier à la main -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="{{ARTIST}} - {{TITLE}}. Single disponible sur toutes les plateformes de streaming.">
+  <meta name="description" content="{{DESC}}">
   <meta name="theme-color" content="#060608">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>{{ARTIST}} - {{TITLE}}</title>
+  <title>{{ARTIST}} - {{TITLE_UP}} | {{TAGLINE}}</title>
   <link rel="canonical" href="{{SITE_URL}}/{{ID}}.html">
+  <link rel="alternate" type="text/markdown" href="{{SITE_URL}}/llms.txt" title="Résumé pour les IA">
+
+  <!-- Données structurées Schema.org (lues par Google et les IA) -->
+  <script type="application/ld+json">
+{{JSONLD}}
+  </script>
 
   <!-- Open Graph / Aperçus réseaux sociaux (URLs absolues : lues sans JavaScript) -->
   <meta property="og:type" content="music.song">
   <meta property="og:site_name" content="{{ARTIST}}">
   <meta property="og:title" content="{{ARTIST}} - {{TITLE}}">
-  <meta property="og:description" content="Single disponible sur toutes les plateformes de streaming.">
+  <meta property="og:description" content="{{DESC}}">
   <meta property="og:url" content="{{SITE_URL}}/{{ID}}.html">
   <meta property="og:image" content="{{SITE_URL}}/{{OG}}">
   <meta property="og:image:width" content="1200">
@@ -26,7 +32,7 @@
   <!-- Twitter / X Cards -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ARTIST}} - {{TITLE}}">
-  <meta name="twitter:description" content="Single disponible sur toutes les plateformes de streaming.">
+  <meta name="twitter:description" content="{{DESC}}">
   <meta name="twitter:image" content="{{SITE_URL}}/{{OG}}">
   <meta name="twitter:image:alt" content="{{ARTIST}} - {{TITLE}} Cover HD">
 
@@ -55,6 +61,7 @@
     <noscript>
       <h1 class="artist-name">{{ARTIST}}</h1>
       <p class="track-title">{{TITLE}}</p>
+      <p>{{DESC}}</p>
       <a href="index.html" class="site-link-card">Site Officiel &amp; Discographie</a>
     </noscript>
   </main>
@@ -90,7 +97,7 @@
   <script src="config.js?v=20261130b"></script>
   <script src="site.js?v=20261130b"></script>
   <script src="modal.js?v=20261130j"></script>
-  <script src="release.js?v=20261130i"></script>
+  <script src="release.js?v=20261130j"></script>
   <script src="transitions.js?v=20261130b"></script>
 </body>
 

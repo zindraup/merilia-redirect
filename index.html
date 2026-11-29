@@ -5,44 +5,198 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#060608">
+  <!-- L'accueil s'ouvre toujours tout en haut (logo visible), même après un rechargement ou un retour -->
+  <script>
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    (function () {
+      var top = function () { try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); } };
+      top();
+      window.addEventListener('pageshow', top); // aussi au retour arrière (page gardée en mémoire)
+    })();
+  </script>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>MERILIA</title>
+  <title>MERILIA | Drum and bass pop à voix féminine aérienne – site officiel</title>
   <meta name="description"
-    content="Site officiel du projet musical MERILIA (Drum & Bass · Liquid · Dance-pop). Découvrez le nouveau single et l'ensemble de la discographie.">
+    content="MERILIA, artiste drum and bass pop : chant féminin aigu et aérien sur de la liquid drum and bass. Inspirée par Mylène Farmer. Nouveau single, discographie et liens d'écoute.">
 
   <!-- Open Graph / Meta Réseaux Sociaux -->
   <meta property="og:type" content="music.musician">
   <meta property="og:site_name" content="MERILIA">
   <meta property="og:title" content="MERILIA">
   <meta property="og:description"
-    content="Découvrez l'univers musical de MERILIA. Dernier single disponible sur toutes les plateformes de streaming.">
+    content="Drum and bass pop à voix féminine aérienne, inspirée par Mylène Farmer. Écoute MERILIA sur toutes les plateformes.">
   <meta property="og:image" content="https://merilia.saint-drop.com/og_subtil.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://merilia.saint-drop.com/">
   <link rel="canonical" href="https://merilia.saint-drop.com/">
+  <link rel="alternate" type="text/markdown" href="https://merilia.saint-drop.com/llms.txt" title="Résumé pour les IA">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MERILIA">
-  <meta name="twitter:description" content="Découvrez l'univers musical de MERILIA. Dernier single disponible sur toutes les plateformes de streaming.">
+  <meta name="twitter:description" content="Drum and bass pop à voix féminine aérienne, inspirée par Mylène Farmer. Écoute MERILIA sur toutes les plateformes.">
   <meta name="twitter:image" content="https://merilia.saint-drop.com/og_subtil.jpg">
 
   <!-- Données Structurées Schema.org -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "MusicGroup",
-    "name": "MERILIA",
-    "url": "https://merilia.saint-drop.com/",
-    "image": "https://merilia.saint-drop.com/og_subtil.jpg",
-    "description": "Projet musical à la croisée de la pop et de la drum and bass.",
-    "genre": ["Drum and Bass", "Liquid Drum and Bass", "Dance-pop"],
-    "sameAs": [
-      "https://instagram.com/merilia_dnb",
-      "https://tiktok.com/@merilia__dnb"
-    ]
-  }
+  <script type="application/ld+json" id="ld-artist">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "MusicGroup",
+      "@id": "https://merilia.saint-drop.com/#artist",
+      "name": "MERILIA",
+      "url": "https://merilia.saint-drop.com/",
+      "genre": [
+        "Drum and Bass",
+        "Liquid Drum and Bass",
+        "Melodic Drum and Bass",
+        "Pop",
+        "Dance-pop",
+        "Electro-pop"
+      ],
+      "description": "MERILIA évolue à la croisée de la pop et de la drum and bass. Inspirée par l’intensité de Mylène Farmer et l’énergie brute de la scène électro, elle façonne un univers aérien, dark et sensuel, où chaque morceau oscille entre vertige et apesanteur.",
+      "sameAs": [
+        "https://instagram.com/merilia_dnb",
+        "https://tiktok.com/@merilia__dnb"
+      ],
+      "image": "https://merilia.saint-drop.com/og_subtil.jpg",
+      "keywords": "drum and bass avec chant féminin, drum and bass à voix aiguë, liquid drum and bass aérienne et atmosphérique, drum and bass française chantée en français, pop drum and bass (dnb pop), chant pop aigu de femme sur de l’électro, musique dans l’univers de Mylène Farmer, electro-pop sombre, sensuelle et planante, female vocal drum and bass, ethereal liquid dnb, French drum and bass",
+      "track": [
+        {
+          "@type": "MusicRecording",
+          "@id": "https://merilia.saint-drop.com/subtil.html#track",
+          "name": "SUBTIL",
+          "url": "https://merilia.saint-drop.com/subtil.html",
+          "image": "https://merilia.saint-drop.com/og_subtil.jpg",
+          "byArtist": {
+            "@id": "https://merilia.saint-drop.com/#artist",
+            "@type": "MusicGroup",
+            "name": "MERILIA"
+          },
+          "genre": [
+            "Drum and Bass",
+            "Liquid Drum and Bass",
+            "Melodic Drum and Bass",
+            "Pop",
+            "Dance-pop",
+            "Electro-pop"
+          ],
+          "inLanguage": "fr",
+          "description": "SUBTIL, single de MERILIA : drum and bass pop à voix féminine aérienne, chant pop aigu sur des rythmes drum and bass liquides. Pour les fans de Mylène Farmer. Sortie le 10 décembre 2026 — pré-sauvegarde ouverte.",
+          "datePublished": "2026-12-10"
+        },
+        {
+          "@type": "MusicRecording",
+          "@id": "https://merilia.saint-drop.com/accelere.html#track",
+          "name": "Accélère",
+          "url": "https://merilia.saint-drop.com/accelere.html",
+          "image": "https://merilia.saint-drop.com/og_accelere.jpg?v=mx0v6u5j",
+          "byArtist": {
+            "@id": "https://merilia.saint-drop.com/#artist",
+            "@type": "MusicGroup",
+            "name": "MERILIA"
+          },
+          "genre": [
+            "Drum and Bass",
+            "Liquid Drum and Bass",
+            "Melodic Drum and Bass",
+            "Pop",
+            "Dance-pop",
+            "Electro-pop"
+          ],
+          "inLanguage": "fr",
+          "description": "ACCÉLÈRE, single de MERILIA : drum and bass pop à voix féminine aérienne, chant pop aigu sur des rythmes drum and bass liquides. Pour les fans de Mylène Farmer. Disponible sur Spotify, Apple Music, YouTube, Deezer et toutes les plateformes.",
+          "datePublished": "2026-10-16",
+          "sameAs": [
+            "https://open.spotify.com/track/6FzudwpBaoczgmXxp5GBDF",
+            "https://applemusic.openinapp.co/sikxn",
+            "https://yt.openinapp.co/ssavq",
+            "https://openinapp.link/pp5af",
+            "https://tidal.openinapp.link/asb6a",
+            "https://qobuz.openinapp.link/0s7o8",
+            "https://amzn.openinapp.link/bisx2"
+          ]
+        },
+        {
+          "@type": "MusicRecording",
+          "@id": "https://merilia.saint-drop.com/detail.html#track",
+          "name": "Détail",
+          "url": "https://merilia.saint-drop.com/detail.html",
+          "image": "https://merilia.saint-drop.com/og_detail.jpg?v=mx0v7bhe",
+          "byArtist": {
+            "@id": "https://merilia.saint-drop.com/#artist",
+            "@type": "MusicGroup",
+            "name": "MERILIA"
+          },
+          "genre": [
+            "Drum and Bass",
+            "Liquid Drum and Bass",
+            "Melodic Drum and Bass",
+            "Pop",
+            "Dance-pop",
+            "Electro-pop"
+          ],
+          "inLanguage": "fr",
+          "description": "DÉTAIL, single de MERILIA : drum and bass pop à voix féminine aérienne, chant pop aigu sur des rythmes drum and bass liquides. Pour les fans de Mylène Farmer. Disponible sur Spotify, Apple Music, YouTube, Deezer et toutes les plateformes.",
+          "datePublished": "2026",
+          "sameAs": [
+            "https://open.spotify.com/track/5mAttM1HkPnNVdEDfdYWfJ",
+            "https://applemusic.oia.bio/DETAIL-Applemusic",
+            "https://youtube.openinapp.co/DETAIL",
+            "https://deezer.openinapp.link/detail",
+            "https://tidal.openinapp.link/detail",
+            "https://qobuz.openinapp.link/DETAIL",
+            "https://amzn.openinapp.link/6tv1d"
+          ]
+        },
+        {
+          "@type": "MusicRecording",
+          "@id": "https://merilia.saint-drop.com/envie.html#track",
+          "name": "Envie",
+          "url": "https://merilia.saint-drop.com/envie.html",
+          "image": "https://merilia.saint-drop.com/og_envie.jpg?v=mx0wa530",
+          "byArtist": {
+            "@id": "https://merilia.saint-drop.com/#artist",
+            "@type": "MusicGroup",
+            "name": "MERILIA"
+          },
+          "genre": [
+            "Drum and Bass",
+            "Liquid Drum and Bass",
+            "Melodic Drum and Bass",
+            "Pop",
+            "Dance-pop",
+            "Electro-pop"
+          ],
+          "inLanguage": "fr",
+          "description": "ENVIE, single de MERILIA : drum and bass pop à voix féminine aérienne, chant pop aigu sur des rythmes drum and bass liquides. Pour les fans de Mylène Farmer. Disponible sur Spotify, Apple Music, YouTube, Deezer et toutes les plateformes.",
+          "datePublished": "2026",
+          "sameAs": [
+            "https://open.spotify.com/track/0mNGJ5sdhPVdp7AQiwWz2y",
+            "https://applemusic.openinapp.co/od4mg",
+            "https://yt.openinapp.co/c5d74",
+            "https://openinapp.link/deezermeriliaenvie",
+            "https://openinapp.link/tidalenvie",
+            "https://openinapp.link/qobuz",
+            "https://amzn.openinapp.link/ugxi2"
+          ]
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://merilia.saint-drop.com/#site",
+      "url": "https://merilia.saint-drop.com/",
+      "name": "MERILIA",
+      "inLanguage": "fr",
+      "about": {
+        "@id": "https://merilia.saint-drop.com/#artist"
+      }
+    }
+  ]
+}
   </script>
 
   <!-- Polices Google Inter -->
@@ -55,7 +209,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="cover_subtil_sm.jpg">
 
-  <link rel="stylesheet" href="home.css?v=20261130v">
+  <link rel="stylesheet" href="home.css?v=20261201c">
   <!-- Lueur du fond, grain et ombres tramées : communs à toutes les pages -->
   <link rel="stylesheet" href="ambient.css?v=20261130c">
 </head>
@@ -207,6 +361,8 @@
       heroCover.alt = `${M.artist} - ${featured.title}`;
       // Une seule mention « pre-save » (le bouton) ; le reste dit ce qui manque : la date
       document.getElementById('hero-badge-text').textContent = released ? 'NOUVEAU SINGLE' : 'PROCHAIN SINGLE';
+      // pochette un peu plus grande avant la sortie, comme sur la page du titre
+      document.documentElement.classList.toggle('hero-upcoming', !released);
       const dateLabel = M.releaseDateLabel(featured);
       document.getElementById('hero-meta').textContent = released
         ? `Single · ${dateLabel ? 'sorti le ' + dateLabel : year}`
@@ -368,7 +524,7 @@
 
       // Ordinateur : discographie en long, toujours symétrique.
       // On prend le moins de rangées possible, puis on répartit les cartes à égalité
-      // (4 titres : 4 sur une ligne, sinon 2 + 2 — jamais 3 + 1).
+      // (4 titres : 4 sur une ligne, sinon 2 + 2 — jamais 3 + 1 ; 4 de large au maximum).
       // Téléphone (≤ 600 px) : 2 cartes par ligne, comme avant (géré en CSS).
       const balanceGrid = () => {
         const cards = grid.children.length;
@@ -377,7 +533,8 @@
         const gap = parseFloat(cs.columnGap || cs.gap) || 16;
         const cardW = grid.firstElementChild.offsetWidth || 220;
         const room = grid.parentElement.clientWidth;
-        const fit = Math.max(1, Math.floor((room + gap) / (cardW + gap)));
+        // 4 cartes de large au maximum (5 titres : 3 + 2, 6 : 3 + 3, 7 : 4 + 3…)
+        const fit = Math.min(4, Math.max(1, Math.floor((room + gap) / (cardW + gap))));
         const rows = Math.ceil(cards / fit);
         const cols = Math.ceil(cards / rows);
         grid.style.maxWidth = `${cols * cardW + (cols - 1) * gap}px`;

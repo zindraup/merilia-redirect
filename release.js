@@ -573,7 +573,7 @@
     const room = document.documentElement.clientWidth - 48;
     root.querySelectorAll('.card-row').forEach(row => {
       const n = row.children.length;
-      const fit = Math.floor((room + CARD_GAP) / (CARD_W + CARD_GAP));
+      const fit = Math.min(2, Math.floor((room + CARD_GAP) / (CARD_W + CARD_GAP))); // 2 cadres max par ligne
       if (window.innerWidth <= 600 || n < 2 || fit < 2) {
         row.classList.remove('is-wide');
         row.style.width = '';

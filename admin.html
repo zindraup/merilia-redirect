@@ -882,6 +882,7 @@
     </section>
   </div>
 
+  <script src="seo-build.js?v=1"></script>
   <script>
     (function () {
       'use strict';
@@ -1085,9 +1086,16 @@
         return m ? `og_${m[1]}.jpg${m[2] || ''}` : rel.cover; // pochette hors format : on la garde
       }
 
+      const SEO = window.MERILIA_SEO;
+
       function fillTemplate(tpl, rel, conf) {
-        const map = { ID: rel.id, TITLE: rel.title, COVER: rel.cover, THUMB: thumbOf(rel), OG: ogOf(rel), ARTIST: conf.artist, SITE_URL: conf.siteUrl };
-        return tpl.replace(/\{\{(ID|TITLE|COVER|THUMB|OG|ARTIST|SITE_URL)\}\}/g, (_, k) => esc(map[k]));
+        const map = {
+          ID: rel.id, TITLE: rel.title, TITLE_UP: String(rel.title || '').toUpperCase(), COVER: rel.cover, THUMB: thumbOf(rel), OG: ogOf(rel),
+          ARTIST: conf.artist, SITE_URL: conf.siteUrl, TAGLINE: SEO.profileOf(conf).tagline, DESC: SEO.releaseDescription(rel, conf)
+        };
+        return tpl
+          .replace('{{JSONLD}}', () => SEO.releaseJsonLd(rel, conf)) // JSON déjà sûr pour <script>, pas d'échappement HTML
+          .replace(/\{\{(ID|TITLE_UP|TITLE|COVER|THUMB|OG|ARTIST|SITE_URL|TAGLINE|DESC)\}\}/g, (_, k) => esc(map[k]));
       }
 
       // Met à jour les métadonnées de index.html (aperçus de partage + hero sans JS)
@@ -1098,7 +1106,9 @@
           .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${esc(abs)}$2`)
           .replace(/(<link rel="preload" as="image" href=")[^"]*(")/, `$1${esc(thumbOf(featured))}$2`)
           .replace(/(<img src=")[^"]*(" data-full=")[^"]*("[^>]*class="hero-artwork-img")/, `$1${esc(thumbOf(featured))}$2${esc(featured.cover)}$3`)
-          .replace(/("image": ")[^"]*(")/, `$1${esc(abs)}$2`)
+          .replace(/(<script type="application\/ld\+json" id="ld-artist">)[\s\S]*?(<\/script>)/, (_, o, c) => `${o}
+${SEO.artistJsonLd(conf)}
+  ${c}`)
           .replace(/(<h[12] class="hero-track-title" id="hero-title">)[^<]*(<\/h[12]>)/, `$1${esc(featured.title.toUpperCase())}$2`);
       }
 
@@ -1507,6 +1517,7 @@
           conf.releases.forEach(r => files.push({ path: `${r.id}.html`, content: fillTemplate(tpl, r, conf) }));
           files.push({ path: 'index.html', content: updateIndexHtml(indexHtml, conf.releases[0], conf) });
           files.push({ path: 'sitemap.xml', content: buildSitemap(conf) });
+          files.push({ path: 'llms.txt', content: SEO.llmsTxt(conf) });
 
           await commitFiles(`${isNew ? 'Nouveau titre' : 'Mise à jour'} : ${rel.title} (via admin)`, files);
 
@@ -1534,7 +1545,8 @@
           const files = [
             { path: 'config.js', content: serializeConfig(parsed) },
             { path: `${id}.html`, delete: true },
-            { path: 'sitemap.xml', content: buildSitemap(conf) }
+            { path: 'sitemap.xml', content: buildSitemap(conf) },
+            { path: 'llms.txt', content: SEO.llmsTxt(conf) }
           ];
           const coverPath = (rel.cover || '').split('?')[0];
           if (coverPath === `cover_${id}.jpg`) {

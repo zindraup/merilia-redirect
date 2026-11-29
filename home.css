@@ -205,8 +205,8 @@ body {
 /* Pochette Hero */
 .hero-artwork-frame {
   position: relative;
-  width: clamp(170px, 42vw, 210px);
-  height: clamp(170px, 42vw, 210px);
+  width: var(--hero-cover);
+  height: var(--hero-cover);
   border-radius: 50%; /* rond, comme la pochette des pages des morceaux */
   padding: 3px;
   /* contour argenté qui tourne, comme le cercle des pages des morceaux */
@@ -1064,12 +1064,22 @@ body {
   animation: chromeShift 8s ease-in-out infinite;
 }
 
+/* Pochette de l'accueil : même taille que sur les pages des titres */
+:root { --hero-cover: clamp(140px, 36vw, 160px); }
+:root.hero-upcoming { --hero-cover: clamp(140px, 36vw, 170px); }
+
 /* Logo MERILIA en chrome 3D (logo-merilia-3d.png, rendu à l'avance : biseau,
    reflets métal, tranche et ombre — les craquelures restent ajourées).
    Par-dessus, un reflet très discret passe lentement, limité aux lettres. */
+/* Logo en grand, comme l'en-tête d'une vraie page d'accueil (L = largeur du logo).
+   Dans l'image, les lettres vont de 26,8 % à 75,1 % de la hauteur (H = 0,3707 L) :
+   hauteur des lettres = 0,179 L. Même espace au-dessus des lettres et entre les lettres
+   et la pochette : 0,75 × la hauteur des lettres (0,134 L). */
+:root { --logo-w: clamp(175px, 56vw, 392px); }
+
 .brand-logo {
   position: relative;
-  width: clamp(187px, 52.7vw, 306px);
+  width: var(--logo-w);
   aspect-ratio: 1400 / 519;
   margin: 0 auto;
   letter-spacing: 0;
@@ -1080,15 +1090,16 @@ body {
   animation: none;
 }
 
-/* Écart entre le bas des lettres et la pochette. Le bas de l'image (pointes + ombre) occupe
-   7,5 % de sa largeur : on le fait chevaucher l'espace au-dessus de la pochette. */
 .home-brand:has(.brand-logo) {
-  /* logo remonté de 10 px (la pochette ne bouge pas) : 32 px sous les lettres */
-  margin-top: 20px;
-  margin-bottom: calc(8px - clamp(187px, 52.7vw, 306px) * 0.075);
+  /* haut de la pointe du logo à 40 px du haut de la page : exactement le haut du contour
+     « PROCHAIN SINGLE » des pages des titres (la pointe commence à 0,214 % de la largeur de l'image) */
+  margin-top: calc(40px - var(--logo-w) * 0.00214);
+  /* 0,092 L entre le bas des lettres et le bas de l'image → 0,134 L jusqu'à la pochette */
+  margin-bottom: calc(var(--logo-w) * 0.042);
   /* ombre sombre derrière le logo pour qu'il se détache bien du fond */
   filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.7)) drop-shadow(0 3px 14px rgba(0, 0, 0, 0.85));
 }
+.home-brand:has(.brand-logo) + .hero-section { margin-top: 0; }
 
 .brand-logo::after {
   content: "";

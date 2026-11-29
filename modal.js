@@ -1,11 +1,11 @@
 /**
  * MERILIA - Pre-Save Modal Component
- * Modale universelle de pré-sauvegarde (Instagram / SMS) partagée entre les pages.
+ * Modale universelle de pré-sauvegarde (Instagram / TikTok) partagée entre les pages.
  * 
  * Inclus automatiquement :
  * - Les styles CSS isolés et animations (shake, fade, transitions fluides)
  * - La structure HTML du formulaire et de l'état de succès
- * - La bascule dynamique Instagram / SMS avec focus immédiat du curseur
+ * - La bascule dynamique Instagram / TikTok avec focus immédiat du curseur
  * - La soumission vers Google Apps Script
  * - La mémorisation de l'état validé jusqu'au rechargement de page (F5)
  * - L'API globale : window.openPreSaveModal(release) & window.closeModal()
@@ -334,12 +334,12 @@
         <div id="modal-content">
           <h3 class="modal-title-text" style="text-align: center;">Rejoindre la liste</h3>
           <p class="modal-text" id="modal-desc">
-            Laisse ton Instagram ou numéro pour recevoir le lien de <strong></strong> dès la sortie.
+            Laisse ton Instagram ou ton TikTok pour recevoir le lien de <strong></strong> dès la sortie.
           </p>
 
           <div class="option-toggle">
             <button type="button" class="option-btn active" id="btn-mode-ig">Instagram</button>
-            <button type="button" class="option-btn" id="btn-mode-sms">SMS</button>
+            <button type="button" class="option-btn" id="btn-mode-tt">TikTok</button>
           </div>
 
           <div class="input-group" id="ig-group">
@@ -351,10 +351,12 @@
             </div>
           </div>
 
-          <div class="input-group" id="phone-group" style="display: none;">
-            <label class="input-label">Ton Numéro (FR)</label>
+          <div class="input-group" id="tt-group" style="display: none;">
+            <label class="input-label">Ton TikTok</label>
             <div class="handle-input-wrap">
-              <input type="tel" id="phone-input" class="handle-input" placeholder="06 12 34 56 78" style="padding-left: 16px;">
+              <span class="at-prefix">@</span>
+              <input type="text" id="tt-input" class="handle-input" placeholder="ton_pseudo" autocomplete="off"
+                autocapitalize="none" autocorrect="off" spellcheck="false">
             </div>
           </div>
 
@@ -388,7 +390,7 @@
 
   const ICONS = {
     ig: `<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.2" fill="var(--silver-bright, #eeeef4)" stroke="none"/></svg>`,
-    sms: `<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`
+    tt: `<svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V3c.5 2.7 2.4 4.6 5 5"/></svg>`
   };
 
   const SHEET_API_URL = (typeof CONFIG !== 'undefined' && CONFIG.presaveApi) || '';
@@ -424,11 +426,11 @@
     const modalSuccess = document.getElementById('modal-success');
     const modalDesc = document.getElementById('modal-desc');
     const btnIg = document.getElementById('btn-mode-ig');
-    const btnSms = document.getElementById('btn-mode-sms');
+    const btnTt = document.getElementById('btn-mode-tt');
     const igGroup = document.getElementById('ig-group');
-    const phoneGroup = document.getElementById('phone-group');
+    const ttGroup = document.getElementById('tt-group');
     const handleInput = document.getElementById('handle-input');
-    const phoneInput = document.getElementById('phone-input');
+    const ttInput = document.getElementById('tt-input');
     const modalSubmitBtn = document.getElementById('modal-submit-btn');
     const successMsg = document.getElementById('success-message');
     const spotifyPrompt = document.getElementById('spotify-prompt');
@@ -448,7 +450,7 @@
       if (currentMode === 'ig') {
         modalDesc.innerHTML = `Laisse ton Instagram pour recevoir le lien de <strong>${title}</strong> dès la sortie.`;
       } else {
-        modalDesc.innerHTML = `Laisse ton numéro pour recevoir le rappel de <strong>${title}</strong> par SMS dès la sortie.`;
+        modalDesc.innerHTML = `Laisse ton TikTok pour recevoir le lien de <strong>${title}</strong> dès la sortie.`;
       }
       if (successMsg) {
         successMsg.innerHTML = `Tu recevras le lien direct vers <strong>${title}</strong> en avant-première dès sa sortie. 🔥`;
@@ -460,9 +462,9 @@
     btnIg.addEventListener('click', () => {
       currentMode = 'ig';
       btnIg.classList.add('active');
-      btnSms.classList.remove('active');
+      btnTt.classList.remove('active');
       igGroup.style.display = 'block';
-      phoneGroup.style.display = 'none';
+      ttGroup.style.display = 'none';
       modalMainIcon.innerHTML = ICONS.ig;
       updateTextsForRelease(activeRelease || resolveRelease());
       handleInput.focus();
@@ -470,22 +472,22 @@
       handleInput.setSelectionRange?.(len, len);
     });
 
-    // Bascule SMS
-    btnSms.addEventListener('click', () => {
-      currentMode = 'sms';
+    // Bascule TikTok
+    btnTt.addEventListener('click', () => {
+      currentMode = 'tt';
       btnIg.classList.remove('active');
-      btnSms.classList.add('active');
+      btnTt.classList.add('active');
       igGroup.style.display = 'none';
-      phoneGroup.style.display = 'block';
-      modalMainIcon.innerHTML = ICONS.sms;
+      ttGroup.style.display = 'block';
+      modalMainIcon.innerHTML = ICONS.tt;
       updateTextsForRelease(activeRelease || resolveRelease());
-      phoneInput.focus();
-      const len = phoneInput.value.length;
-      phoneInput.setSelectionRange?.(len, len);
+      ttInput.focus();
+      const len = ttInput.value.length;
+      ttInput.setSelectionRange?.(len, len);
     });
 
     // Gestion des entrées texte
-    [handleInput, phoneInput].forEach(inp => {
+    [handleInput, ttInput].forEach(inp => {
       inp.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -512,14 +514,15 @@
 
     function submitPreSave() {
       let value = '';
-      const inputEl = currentMode === 'ig' ? handleInput : phoneInput;
+      const inputEl = currentMode === 'ig' ? handleInput : ttInput;
 
       if (currentMode === 'ig') {
         value = handleInput.value.trim().toLowerCase().replace(/^@/, '');
       } else {
-        const rawPhone = phoneInput.value.trim().replace(/[\s\-\.]/g, '');
-        const phoneRegex = /^(?:(?:\+|00)33|0)[67]\d{8}$/;
-        value = phoneRegex.test(rawPhone) ? rawPhone : '';
+        // Pseudo TikTok : lettres, chiffres, « _ » et « . », 2 à 24 caractères (accepte un lien collé)
+        const raw = ttInput.value.trim().toLowerCase()
+          .replace(/^https?:\/\/(www\.|vm\.)?tiktok\.com\//, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+        value = /^[a-z0-9._]{2,24}$/.test(raw) ? raw : '';
       }
 
       if (!value) {
@@ -539,7 +542,10 @@
 
       const payload = {
         contact: value,
-        method: currentMode,
+        // Provisoire : le script Google ne connaît que « sms » (sinon il note « Instagram »).
+        // TikTok est donc envoyé en « sms » ; l'admin reconnaît un pseudo (et non un numéro)
+        // dans une ligne SMS comme un inscrit TikTok.
+        method: currentMode === 'tt' ? 'sms' : currentMode,
         track: rel.title || '',
         sheet: sheetName,
         date: new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })
@@ -638,17 +644,17 @@
       // Réinitialiser le formulaire
       currentMode = 'ig';
       btnIg.classList.add('active');
-      btnSms.classList.remove('active');
+      btnTt.classList.remove('active');
       igGroup.style.display = 'block';
-      phoneGroup.style.display = 'none';
+      ttGroup.style.display = 'none';
       modalMainIcon.style.display = 'flex';
       modalMainIcon.innerHTML = ICONS.ig;
       modalContent.style.display = 'block';
       modalSuccess.style.display = 'none';
       handleInput.value = '';
-      phoneInput.value = '';
+      ttInput.value = '';
       handleInput.classList.remove('error-input');
-      phoneInput.classList.remove('error-input');
+      ttInput.classList.remove('error-input');
       modalSubmitBtn.textContent = 'Confirmer la pre-save';
       modalSubmitBtn.style.opacity = '';
       modalSubmitBtn.style.pointerEvents = '';

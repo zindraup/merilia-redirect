@@ -303,6 +303,7 @@
       --ig: linear-gradient(135deg, #feda75 0%, #fa7e1e 25%, #d62976 55%, #962fbf 80%, #4f5bd5 100%);
       --ig-solid: #e1306c;
       --sms: #3ddc84;
+      --tt: linear-gradient(135deg, #25f4ee 0%, #111 50%, #fe2c55 100%);
     }
 
     .subs-head {
@@ -443,6 +444,7 @@
     .stat-sub { display: block; font-size: 11px; color: var(--t3); margin-top: 2px; }
     .stat.ig { --accent: var(--ig); }
     .stat.sms { --accent: var(--sms); }
+    .stat.tt { --accent: var(--tt); }
     .stat.todo { --accent: var(--warn); }
 
     /* Barre d'action Instagram */
@@ -601,6 +603,7 @@
     }
     .avatar.ig { background: var(--ig); }
     .avatar.sms { background: linear-gradient(135deg, #1f8f55, var(--sms)); color: #052b16; }
+    .avatar.tt { background: var(--tt); }
     .avatar svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; }
     .sub-main { flex: 1; min-width: 0; }
     ul.subs .handle {
@@ -826,7 +829,7 @@
           <div class="stat-grid" id="subs-stats-grid">
             <button class="stat" type="button" data-filter="all"><span class="stat-label">Inscrits</span><span class="stat-value" id="st-all">0</span><span class="stat-sub" id="st-all-sub"></span></button>
             <button class="stat ig" type="button" data-filter="ig"><span class="stat-label">Instagram</span><span class="stat-value" id="st-ig">0</span><span class="stat-sub" id="st-ig-sub"></span></button>
-            <button class="stat sms" type="button" data-filter="sms"><span class="stat-label">SMS</span><span class="stat-value" id="st-sms">0</span><span class="stat-sub" id="st-sms-sub"></span></button>
+            <button class="stat tt" type="button" data-filter="tt"><span class="stat-label">TikTok</span><span class="stat-value" id="st-tt">0</span><span class="stat-sub" id="st-tt-sub"></span></button>
             <button class="stat todo" type="button" data-filter="todo"><span class="stat-label">À contacter</span><span class="stat-value" id="st-todo">0</span><span class="stat-sub" id="st-todo-sub"></span></button>
           </div>
 
@@ -854,7 +857,7 @@
             <div class="seg" id="subs-filter" role="group" aria-label="Filtrer">
               <button type="button" data-filter="all" class="active">Tous</button>
               <button type="button" data-filter="ig">Insta</button>
-              <button type="button" data-filter="sms">SMS</button>
+              <button type="button" data-filter="tt">TikTok</button>
               <button type="button" data-filter="todo">À contacter</button>
             </div>
             <select class="batch-select" id="subs-sort" aria-label="Trier">
@@ -868,8 +871,7 @@
           <div class="list-meta">
             <span id="subs-shown"></span>
             <span>
-              <button class="linkbtn" type="button" id="btn-copy-sms">Copier les numéros</button>
-              ·
+              <span id="copy-sms-wrap" class="hidden"><button class="linkbtn" type="button" id="btn-copy-sms">Copier les numéros</button> · </span>
               <button class="linkbtn" type="button" id="btn-reset-done">Tout remettre à contacter</button>
             </span>
           </div>
@@ -1553,12 +1555,25 @@
           const raw = cContact >= 0 ? cells[cContact] : cells.find(c => c && !DATE_RE.test(c));
           const contact = cleanContact(raw);
           if (!contact) return;
-          const sms = (cMethod >= 0 && /sms/i.test(cells[cMethod])) || PHONE_RE.test(contact);
-          const key = sms ? contact.replace(/\D/g, '').replace(/^33/, '0') : contact.toLowerCase();
+          // TikTok, reconnu par :
+          // - la méthode « tiktok » (si le script Google l'enregistre un jour) ;
+          // - provisoirement, la méthode « SMS » avec un pseudo au lieu d'un numéro
+          //   (le site envoie TikTok en « sms », seule méthode que le script connaît) ;
+          // - l'ancien préfixe « tiktok:pseudo » des premières inscriptions.
+          const ttPrefix = /^tiktok\s*:\s*@?/i;
+          const method = cMethod >= 0 ? cells[cMethod] : '';
+          const isPhone = PHONE_RE.test(contact);
+          const tt = ttPrefix.test(contact) || /tiktok|^tt$/i.test(method) || (/sms/i.test(method) && !isPhone);
+          const handle = tt ? contact.replace(ttPrefix, '').replace(/^@/, '') : contact;
+          if (!handle) return;
+          // anciens inscrits par SMS (numéro de téléphone)
+          const sms = !tt && (/sms/i.test(method) || isPhone);
+          const via = tt ? 'tt' : sms ? 'sms' : 'ig';
+          const key = sms ? handle.replace(/\D/g, '').replace(/^33/, '0') : tt ? `tt:${handle.toLowerCase()}` : handle.toLowerCase();
           if (seen.has(key)) { duplicates++; return; }
           seen.add(key);
           const date = cDate >= 0 ? cells[cDate] : (cells.find(c => DATE_RE.test(c)) || '');
-          list.push({ contact, sms, key, date, ts: parseSubDate(date), idx: list.length });
+          list.push({ contact: handle, via, sms, key, date, ts: parseSubDate(date), idx: list.length });
         });
         return { list, duplicates };
       }
@@ -1755,8 +1770,9 @@
       function visibleList(tab) {
         const q = normalize(subs.query);
         let list = tab.list.filter(u => {
-          if (subs.filter === 'ig' && u.sms) return false;
-          if (subs.filter === 'sms' && !u.sms) return false;
+          if (subs.filter === 'ig' && u.via !== 'ig') return false;
+          if (subs.filter === 'tt' && u.via !== 'tt') return false;
+          if (subs.filter === 'sms' && u.via !== 'sms') return false;
           if (subs.filter === 'todo' && isDone(tab, u)) return false;
           if (q && !normalize(u.contact).includes(q)) return false;
           return true;
@@ -1771,15 +1787,20 @@
 
       // Profils Instagram à ouvrir : ceux pas encore contactés, dans l'ordre affiché
       function igQueue(tab) {
-        return visibleList(tab).filter(u => !u.sms && !isDone(tab, u));
+        return visibleList(tab).filter(u => u.via === 'ig' && !isDone(tab, u));
       }
 
       function igUrl(u) {
         return `https://www.instagram.com/${encodeURIComponent(u.contact)}/`;
       }
 
+      function ttUrl(u) {
+        return `https://www.tiktok.com/@${encodeURIComponent(u.contact)}`;
+      }
+
       // ─── Rendu ──────────────────────────────────────────────────
       const ICON_PHONE = '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+      const ICON_TIKTOK = '<svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V3c.5 2.7 2.4 4.6 5 5"/></svg>';
       const ICON_CHECK = '<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>';
 
       function renderSubs() {
@@ -1803,8 +1824,9 @@
         }
 
         // Statistiques du morceau
-        const ig = tab.list.filter(u => !u.sms);
-        const sms = tab.list.filter(u => u.sms);
+        const ig = tab.list.filter(u => u.via === 'ig');
+        const tt = tab.list.filter(u => u.via === 'tt');
+        const sms = tab.list.filter(u => u.via === 'sms');
         const todo = tab.list.filter(u => !isDone(tab, u));
         const recent = tab.list.filter(u => u.ts && Date.now() - u.ts < 864e5).length;
         const pct = n => tab.list.length ? Math.round(n / tab.list.length * 100) : 0;
@@ -1814,8 +1836,9 @@
         $('st-all-sub').textContent = recent ? `+${recent} en 24 h` : (tab.duplicates ? `${tab.duplicates} doublon${tab.duplicates > 1 ? 's' : ''} ignoré${tab.duplicates > 1 ? 's' : ''}` : 'uniques');
         $('st-ig').textContent = ig.length;
         $('st-ig-sub').textContent = `${pct(ig.length)} %`;
-        $('st-sms').textContent = sms.length;
-        $('st-sms-sub').textContent = `${pct(sms.length)} %`;
+        $('st-tt').textContent = tt.length;
+        $('st-tt-sub').textContent = `${pct(tt.length)} %`;
+        $('copy-sms-wrap').classList.toggle('hidden', !sms.length); // anciens inscrits par SMS
         $('st-todo').textContent = todo.length;
         $('st-todo-sub').textContent = `${tab.list.length - todo.length} contacté${tab.list.length - todo.length > 1 ? 's' : ''}`;
         document.querySelectorAll('#subs-stats-grid .stat').forEach(b => b.classList.toggle('active', b.dataset.filter === subs.filter && subs.filter !== 'all'));
@@ -1846,12 +1869,14 @@
           const doneNow = isDone(tab, u);
           const when = u.ts ? timeAgo(u.ts) : (u.date || `Inscription n° ${u.idx + 1}`);
           const tracks = tab.id === '__all__' ? `<span class="track-tag">${esc(u.tracks.join(' · '))}</span> · ` : '';
-          const link = u.sms
+          const link = u.via === 'sms'
             ? `<a class="handle" href="sms:${esc(u.contact.replace(/[^\d+]/g, ''))}" data-mark="${esc(u.key)}">${esc(u.contact)}</a>`
-            : `<a class="handle" href="${esc(igUrl(u))}" target="_blank" rel="noopener" data-mark="${esc(u.key)}">@${esc(u.contact)}</a>`;
+            : `<a class="handle" href="${esc(u.via === 'tt' ? ttUrl(u) : igUrl(u))}" target="_blank" rel="noopener" data-mark="${esc(u.key)}">@${esc(u.contact)}</a>`;
+          const avatar = u.via === 'sms' ? ICON_PHONE : u.via === 'tt' ? ICON_TIKTOK
+            : esc(u.contact.replace(/[^a-z0-9]/gi, '').charAt(0) || '@');
           return `
             <li class="${doneNow ? 'done' : ''}">
-              <div class="avatar ${u.sms ? 'sms' : 'ig'}">${u.sms ? ICON_PHONE : esc(u.contact.replace(/[^a-z0-9]/gi, '').charAt(0) || '@')}</div>
+              <div class="avatar ${u.via}" title="${u.via === 'tt' ? 'TikTok' : u.via === 'sms' ? 'SMS' : 'Instagram'}">${avatar}</div>
               <div class="sub-main">
                 ${link}
                 <div class="sub-meta">${tracks}${esc(when)}</div>

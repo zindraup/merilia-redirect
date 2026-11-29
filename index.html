@@ -6,14 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#060608">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>MERILIA - Site Officiel</title>
+  <title>MERILIA</title>
   <meta name="description"
     content="Site officiel du projet musical MERILIA (Drum & Bass · Liquid · Dance-pop). Découvrez le nouveau single et l'ensemble de la discographie.">
 
   <!-- Open Graph / Meta Réseaux Sociaux -->
   <meta property="og:type" content="music.musician">
   <meta property="og:site_name" content="MERILIA">
-  <meta property="og:title" content="MERILIA - Site Officiel">
+  <meta property="og:title" content="MERILIA">
   <meta property="og:description"
     content="Découvrez l'univers musical de MERILIA. Dernier single disponible sur toutes les plateformes de streaming.">
   <meta property="og:image" content="https://merilia.saint-drop.com/cover_subtil.jpg">
@@ -21,7 +21,7 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="MERILIA - Site Officiel">
+  <meta name="twitter:title" content="MERILIA">
   <meta name="twitter:description" content="Découvrez l'univers musical de MERILIA. Dernier single disponible sur toutes les plateformes de streaming.">
   <meta name="twitter:image" content="https://merilia.saint-drop.com/cover_subtil.jpg">
 
@@ -99,38 +99,6 @@
       flex-direction: column;
       align-items: center;
       position: relative;
-    }
-
-    /* Ambient Background Atmosphere */
-    .bg-ambient {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    .bg-blur-orb {
-      position: absolute;
-      top: -15%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: clamp(320px, 80vw, 700px);
-      height: clamp(320px, 80vw, 700px);
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(160, 160, 190, 0.18) 0%, rgba(6, 6, 8, 0) 70%);
-      filter: blur(80px);
-      transition: background 1s ease;
-      will-change: transform;
-    }
-
-    .bg-noise {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      opacity: 0.035;
-      pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     /* ============================================
@@ -288,16 +256,22 @@
       position: relative;
       width: clamp(170px, 42vw, 210px);
       height: clamp(170px, 42vw, 210px);
-      border-radius: 22px;
+      border-radius: 50%; /* rond, comme la pochette des pages des morceaux */
       padding: 3px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.2));
+      /* contour argenté qui tourne, comme le cercle des pages des morceaux */
+      background: linear-gradient(135deg, #666, var(--silver-bright), #555, var(--silver-bright), #666);
+      background-size: 200% 200%;
       box-shadow:
         0 16px 40px rgba(0, 0, 0, 0.7),
         0 0 35px rgba(200, 200, 230, 0.1);
       margin-bottom: 14px;
       transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
       cursor: pointer;
-      animation: fadeInUp .8s .2s both;
+      animation: fadeInUp .8s .2s both, chromeShift 6s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-artwork-frame { animation: fadeInUp .8s .2s both; }
     }
 
     .hero-artwork-frame:hover {
@@ -307,12 +281,24 @@
         0 0 45px rgba(220, 220, 255, 0.18);
     }
 
+    /* Le zoom du survol reste à l'intérieur du cadre */
+    .hero-artwork-clip {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+
     .hero-artwork-img {
       width: 100%;
       height: 100%;
-      border-radius: 19px;
       object-fit: cover;
       display: block;
+      transition: transform 0.6s var(--ease);
+    }
+
+    .hero-artwork-frame:hover .hero-artwork-img {
+      transform: scale(1.0075);
     }
 
     /* Titres & Typographie Hero */
@@ -524,7 +510,9 @@
       position: relative;
       width: 220px;
       max-width: 100%;
-      background: var(--bg-card);
+      /* Couleur unie = moyenne de l'ancien fond translucide flouté (3 % de blanc
+         sur le fond #060608) : pas de flou, donc pas de bandes. */
+      background: rgb(13, 13, 15);
       border: 1px solid var(--card-border);
       border-radius: 18px;
       padding: 12px;
@@ -533,15 +521,13 @@
       text-align: left;
       text-decoration: none;
       color: inherit;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       transition: all 0.3s var(--ease);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
       cursor: pointer;
     }
 
     .release-card:hover {
-      background: rgba(255, 255, 255, 0.06);
+      background-color: rgb(16, 16, 18); /* = 4 % de blanc sur le fond */
       border-color: var(--card-hover-border);
       transform: translateY(-4px);
       box-shadow: 0 16px 35px rgba(0, 0, 0, 0.5), 0 0 25px rgba(220, 220, 240, 0.08);
@@ -663,21 +649,43 @@
       gap: 5px;
     }
 
+    /* Lien vers la page du morceau : petit bouton rond avec flèche diagonale */
     .card-action-page-link {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--t3);
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--t2);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: transparent;
       text-decoration: none;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.03);
-      transition: all 0.2s ease;
+      transition: color 0.25s var(--ease), background-color 0.25s var(--ease), border-color 0.25s var(--ease);
     }
 
-    .card-action-page-link:hover {
+    .card-action-page-link svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.3s var(--ease);
+    }
+
+    .card-action-page-link:hover,
+    .card-action-page-link:focus-visible {
       color: #fff;
-      background: rgba(255, 255, 255, 0.1);
+      background-color: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .card-action-page-link:hover svg,
+    .card-action-page-link:focus-visible svg {
+      transform: translate(1.5px, -1.5px);
     }
 
     /* ============================================
@@ -686,13 +694,12 @@
     .about-card {
       width: 100%;
       max-width: 900px;
-      background: rgba(255, 255, 255, 0.02);
+      background: rgb(11, 11, 13); /* = 2 % de blanc sur le fond, sans flou (anti-banding) */
       border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 24px;
       padding: 32px 28px;
       margin-bottom: 60px;
       text-align: center;
-      backdrop-filter: blur(12px);
       animation: fadeInUp .8s .9s both;
     }
 
@@ -941,10 +948,32 @@
     }
 
     .sheet-platform-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.1em;
       color: var(--silver);
+    }
+
+    /* flèche fine horizontale (même trait que les liens « page ») */
+    .sheet-platform-action svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.8;
+      transition: transform 0.3s var(--ease), opacity 0.3s var(--ease);
+    }
+
+    .sheet-platform-row:hover .sheet-platform-action svg,
+    .sheet-platform-row:focus-visible .sheet-platform-action svg {
+      opacity: 1;
+      transform: translateX(2px);
     }
 
     .sheet-page-footer {
@@ -952,16 +981,47 @@
       text-align: center;
     }
 
+    /* Lien vers la page du morceau : bouton secondaire en pilule */
     .sheet-dedicated-link {
-      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 20px;
+      border-radius: 50px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--t2);
-      text-decoration: underline;
-      text-underline-offset: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
       cursor: pointer;
+      transition: color 0.25s var(--ease), background-color 0.25s var(--ease), border-color 0.25s var(--ease);
     }
 
-    .sheet-dedicated-link:hover {
+    .sheet-dedicated-link svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.3s var(--ease);
+    }
+
+    .sheet-dedicated-link:hover,
+    .sheet-dedicated-link:focus-visible {
       color: #fff;
+      background-color: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .sheet-dedicated-link:hover svg,
+    .sheet-dedicated-link:focus-visible svg {
+      transform: translate(1.5px, -1.5px);
     }
 
     /* Couleurs de marque plateformes */
@@ -1008,6 +1068,8 @@
       }
     }
   </style>
+  <!-- Lueur du fond, grain et ombres tramées : communs à toutes les pages -->
+  <link rel="stylesheet" href="ambient.css">
 </head>
 
 <body>
@@ -1016,6 +1078,7 @@
     <div class="bg-blur-orb" id="ambient-orb"></div>
   </div>
   <div class="bg-noise" aria-hidden="true"></div>
+  <script src="ambient.js"></script>
 
 
 
@@ -1030,7 +1093,9 @@
       </div>
 
       <div class="hero-artwork-frame" id="hero-art-frame" role="button" tabindex="0" aria-label="Écouter le morceau">
-        <img src="cover_subtil.jpg" alt="Pochette MERILIA" class="hero-artwork-img" id="hero-cover-img">
+        <div class="hero-artwork-clip">
+          <img src="cover_subtil.jpg" alt="Pochette MERILIA" class="hero-artwork-img" id="hero-cover-img">
+        </div>
       </div>
 
 
@@ -1049,7 +1114,7 @@
     <!-- Séparateur de section -->
     <div class="section-divider">
       <div class="divider-line"></div>
-      <span class="divider-title">CATALOGUE</span>
+      <span class="divider-title">DISCOGRAPHIE</span>
       <div class="divider-line"></div>
     </div>
 
@@ -1057,11 +1122,6 @@
          DISCOGRAPHIE SECTION (COMPACTE & SCALABLE)
          ============================================ -->
     <section class="discography-section" id="musique" aria-label="Discographie MERILIA">
-      <div class="discography-header">
-        <h2 class="discography-title">Discographie</h2>
-        <span class="discography-count" id="disco-count"></span>
-      </div>
-
       <!-- La grille est dynamiquement peuplée depuis config.js -->
       <div class="releases-grid" id="releases-grid"></div>
     </section>
@@ -1116,7 +1176,7 @@
       <div class="sheet-platforms-list" id="modal-platforms"></div>
 
       <div class="sheet-page-footer">
-        <a href="#" class="sheet-dedicated-link" id="modal-page-link">Ouvrir la page dédiée du morceau &rarr;</a>
+        <a href="#" class="sheet-dedicated-link" id="modal-page-link"><span>Page du morceau</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
       </div>
     </div>
   </div>
@@ -1164,10 +1224,21 @@
         }
       };
 
+      // Avant la sortie, la pochette mène à la page du morceau (compte à rebours),
+      // avec le même fondu de sortie que les liens du site (transitions.js)
+      const goToFeaturedPage = (e) => {
+        e.preventDefault();
+        document.body.classList.remove('page-loaded');
+        document.body.classList.add('page-leaving');
+        setTimeout(() => { window.location.href = M.pageUrl(featured); }, 220);
+      };
+      const triggerFrame = released ? triggerFeatured : goToFeaturedPage;
+      if (!released) heroArtFrame.setAttribute('aria-label', `Voir la page de ${featured.title} et son compte à rebours`);
+
       heroCtaBtn.addEventListener('click', triggerFeatured);
-      heroArtFrame.addEventListener('click', triggerFeatured);
+      heroArtFrame.addEventListener('click', triggerFrame);
       heroArtFrame.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') triggerFeatured(e);
+        if (e.key === 'Enter' || e.key === ' ') triggerFrame(e);
       });
 
       // Raccourcis 1-tap sous le bouton (même ouverture que la page du titre)
@@ -1197,12 +1268,9 @@
 
       // ─── DISCOGRAPHIE ───────────────────────────
       const grid = document.getElementById('releases-grid');
-      const countEl = document.getElementById('disco-count');
 
       const releasedTracks = releases.filter(r => M.isReleased(r));
       const catalogueList = releasedTracks.length ? releasedTracks : releases.filter(r => r.id !== featured.id);
-
-      countEl.textContent = `${catalogueList.length} Titre${catalogueList.length > 1 ? 's' : ''}`;
 
       catalogueList.forEach((rel) => {
         const isOut = M.isReleased(rel);
@@ -1232,7 +1300,7 @@
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                 ${isOut ? 'Écouter' : 'Pre-Save'}
               </span>
-              <a href="${esc(M.pageUrl(rel))}" class="card-action-page-link">Page &rarr;</a>
+              <a href="${esc(M.pageUrl(rel))}" class="card-action-page-link" aria-label="Page de ${esc(rel.title)}" title="Page du morceau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
             </div>
           </div>
         `;
@@ -1273,9 +1341,9 @@
         document.getElementById('modal-title').textContent = rel.title;
         document.getElementById('modal-tag').textContent = rel === featured ? 'NOUVEAU SINGLE' : 'SINGLE';
 
-        modalPageLink.style.display = 'inline-block';
+        modalPageLink.style.display = 'inline-flex';
         modalPageLink.href = M.pageUrl(rel);
-        modalPageLink.textContent = `Accéder à la page streaming de "${rel.title}" →`;
+        modalPageLink.setAttribute('aria-label', `Page du morceau ${rel.title}`);
 
         modalList.innerHTML = '';
         M.availablePlatforms(rel).forEach(p => {
@@ -1288,7 +1356,7 @@
               <div class="sheet-platform-icon">${M.ICONS[p.key]}</div>
               <span class="sheet-platform-name">${p.name}</span>
             </div>
-            <span class="sheet-platform-action">ÉCOUTER &rarr;</span>
+            <span class="sheet-platform-action">ÉCOUTER<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           `;
           M.bindPlatform(a, rel, p.key);
           modalList.appendChild(a);

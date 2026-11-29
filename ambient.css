@@ -1,0 +1,127 @@
+/* ===================================================
+   MERILIA — Ambiance commune à toutes les pages
+   (lueur du fond, grain animé, ombres tramées)
+   Va avec ambient.js. À charger APRÈS les autres feuilles de style.
+   =================================================== */
+
+/* ── Lueur du fond ─────────────────────────────────────
+   Dessinée en canvas par ambient.js avec un tramage (anti-banding).
+   Le dégradé CSS de .bg-blur-orb sert de secours sans JS. */
+.bg-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-blur-orb {
+  position: absolute;
+  top: -15%;
+  left: 50%;
+  transform: translateX(-50%);
+  /* rayon réduit de 10 % (était 320px / 80vw / 700px), comme GLOW_RADIUS dans ambient.js */
+  width: clamp(288px, 72vw, 630px);
+  height: clamp(288px, 72vw, 630px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(110, 123, 182, 0.07) 0%, rgba(6, 6, 8, 0) 70%);
+  filter: blur(72px);
+}
+
+.bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bg-ambient.has-canvas .bg-blur-orb {
+  display: none;
+}
+
+/* ── Grain ─────────────────────────────────────────────
+   15 % au cœur de la lueur, 3,5 % dans le noir des bords. Le masque est
+   une image calculée par ambient.js avec la même courbe que la lueur.
+   Sans JS : 3,5 % partout. */
+.bg-noise {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.035;
+  pointer-events: none;
+  overflow: hidden;
+  background-image: none;
+}
+
+.bg-noise.has-mask {
+  opacity: 0.15;
+  -webkit-mask: var(--grain-mask) 0 0 / 100% 100% no-repeat;
+  mask: var(--grain-mask) 0 0 / 100% 100% no-repeat;
+}
+
+/* Grain qui saute par saccades (~13 images/s), façon pellicule */
+.bg-noise::before {
+  content: "";
+  position: absolute;
+  inset: -60px;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* texture carrée répétée, carrés d'une demi-hauteur d'écran */
+  background-size: calc(100vh / 2) calc(100vh / 2);
+  background-repeat: repeat;
+  animation: grainShift 0.6s steps(1) infinite;
+  will-change: transform;
+}
+
+@keyframes grainShift {
+  0%     { transform: translate(0, 0); }
+  12.5%  { transform: translate(-23px, 31px); }
+  25%    { transform: translate(41px, -17px); }
+  37.5%  { transform: translate(-48px, -36px); }
+  50%    { transform: translate(19px, 47px); }
+  62.5%  { transform: translate(-31px, 11px); }
+  75%    { transform: translate(52px, 27px); }
+  87.5%  { transform: translate(-9px, -50px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-noise::before { animation: none; }
+}
+
+/* ── Ombres tramées (anti-banding) ─────────────────────
+   Posées par ambient.js sur les pochettes et les cartes : remplacent leurs
+   box-shadow. ::before = ombre au repos (toujours là),
+   ::after = aura claire ajoutée au survol. */
+.has-aura {
+  position: relative;
+}
+
+.has-aura,
+.has-aura:hover {
+  box-shadow: none !important;
+}
+
+.has-aura::before,
+.has-aura::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--aura-pad) * -1);
+  z-index: -1;
+  pointer-events: none;
+  background: center / 100% 100% no-repeat;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.has-aura::before {
+  background-image: var(--aura-rest);
+  opacity: 1;
+}
+
+.has-aura::after {
+  background-image: var(--aura-hover);
+  opacity: 0;
+}
+
+.has-aura:hover::after {
+  opacity: 1;
+}

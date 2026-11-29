@@ -213,21 +213,21 @@ body {
   position: relative;
   width: 100%;
   height: 72px;
-  background: rgba(255, 255, 255, 0.03);
+  /* couleur unie, comme les cadres des singles */
+  background: rgb(12, 12, 14);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   display: flex;
   align-items: center;
   overflow: hidden;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  /* pas de backdrop-filter : le flou effaçait le tramage du fond (banding) */
   user-select: none;
   touch-action: pan-y;
   transition: border-color 0.3s, background 0.3s, transform 0.3s var(--ease);
 }
 
 .platform-item:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgb(16, 16, 18); /* comme les cadres des singles au survol */
   border-color: rgba(255, 255, 255, 0.18);
 }
 
@@ -308,6 +308,121 @@ body {
   display: none !important;
 }
 
+/* ============================================
+   CURSEUR « GLISSER POUR ÉCOUTER » (écrans tactiles, piloté par release.js)
+   --sx = position de la poignée (px), --sp = progression 0 → 1.
+   Tons neutres (blanc / argent) : pas de couleur de plateforme pendant le glissement.
+   ============================================ */
+.platform-item.is-slider {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.platform-item.is-slider.is-dragging {
+  cursor: grabbing;
+}
+
+/* Traînée blanche discrète derrière la poignée */
+.platform-item.is-slider .slide-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--sx, 0px) + 72px);
+  border-radius: inherit;
+  background: linear-gradient(90deg,
+    rgba(255, 255, 255, 0.01) 0%,
+    rgba(255, 255, 255, calc(0.03 + var(--sp, 0) * 0.05)) 100%);
+  opacity: min(1, calc(var(--sp, 0) * 3));
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* La poignée : la case de l'icône, qui suit le doigt */
+.platform-item.is-slider .platform-icon-box {
+  position: relative;
+  z-index: 2;
+  transform: translateX(var(--sx, 0px));
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  will-change: transform;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.platform-item.is-slider.is-dragging .platform-icon-box {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Seuil atteint : la poignée s'éclaire légèrement */
+.platform-item.is-slider.is-armed .platform-icon-box {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.platform-item.is-slider.is-armed .platform-icon {
+  transform: scale(1.12);
+}
+
+/* Le nom et le libellé s'effacent à mesure que la poignée avance */
+.platform-item.is-slider .platform-name {
+  opacity: calc(1 - var(--sp, 0) * 1.7);
+  transform: translateX(calc(var(--sp, 0) * 16px));
+}
+
+.platform-item.is-slider .platform-item-action {
+  opacity: calc(0.9 - var(--sp, 0) * 2.2);
+  transform: translateX(calc(var(--sp, 0) * 10px));
+  transition: none;
+  /* reflet qui balaie « GLISSER » */
+  background: linear-gradient(90deg, var(--t3) 0%, var(--t3) 35%, #fff 50%, var(--t3) 65%, var(--t3) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: slideShimmer 2.6s ease-in-out infinite;
+}
+
+.platform-item.is-slider .slide-chevrons {
+  display: inline-block;
+  margin-left: 6px;
+  letter-spacing: -1px;
+  color: rgba(240, 240, 248, 0.55);
+  -webkit-text-fill-color: currentColor;
+  animation: chevronNudge 1.6s ease-in-out infinite;
+}
+
+@keyframes slideShimmer {
+  0%   { background-position: 100% 0; }
+  60%, 100% { background-position: 0% 0; }
+}
+
+@keyframes chevronNudge {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(4px); }
+}
+
+/* Ouverture : la traînée couvre toute la barre */
+.platform-item.is-slider.is-complete {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.platform-item.is-slider.is-complete .slide-fill {
+  opacity: 1;
+}
+
+/* Sur tactile, l'état :hover reste collé après un tap : on neutralise ses effets */
+.platform-item.is-slider:hover .platform-item-action {
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .platform-item.is-slider .platform-item-action,
+  .platform-item.is-slider .slide-chevrons {
+    animation: none;
+  }
+}
+
 /* Platform Icon Colors */
 .platform-item[data-platform="spotify"] .platform-icon { fill: #1DB954; }
 .platform-item[data-platform="apple"] .platform-icon { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -350,12 +465,12 @@ body {
    ============================================ */
 .previous-release-card {
   width: 100%;
-  background: rgba(255, 255, 255, 0.025);
+  /* couleur unie = 2,5 % de blanc sur le fond #060608 (comme les cartes de la home) */
+  background: rgb(12, 12, 14);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 24px;
   padding: 24px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  /* pas de backdrop-filter : le flou effaçait le tramage du fond (banding) */
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   text-align: left;
   transition: border-color 0.3s ease;
@@ -778,7 +893,7 @@ body {
   border-radius: 30px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(10px);
+  /* pas de backdrop-filter : le flou effaçait le tramage du fond (banding) */
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -832,14 +947,16 @@ body {
   position: relative;
   width: clamp(62px, 17vw, 76px);
   height: clamp(72px, 20vw, 86px);
-  background: rgba(255, 255, 255, 0.03);
+  /* Couleur unie = moyenne de ce qu'il y a derrière + 3 % de blanc (rendu d'origine),
+     recalculée en temps réel au scroll par ambient.js. Valeur ci-dessous : secours sans JS.
+     Pas de flou : il transformait le grain animé en taches qui clignotaient. */
+  background: var(--live-bg, rgb(17, 17, 19));
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  backdrop-filter: blur(10px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
@@ -975,12 +1092,12 @@ body {
    ============================================ */
 .promo-card {
   width: 100%;
-  background: rgba(255, 255, 255, 0.025);
+  /* couleur unie = 2,5 % de blanc sur le fond #060608 (comme les cartes de la home) */
+  background: rgb(12, 12, 14);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 24px;
   padding: 24px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  /* pas de backdrop-filter : le flou effaçait le tramage du fond (banding) */
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   text-align: left;
   transition: border-color 0.3s ease;
@@ -995,7 +1112,7 @@ body {
 
 .promo-card:hover {
   border-color: rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgb(16, 16, 18); /* = 4 % de blanc sur le fond */
 }
 
 .promo-header {
@@ -1091,3 +1208,11 @@ body {
 }
 
 .platform-pill[data-platform="amazon"] .platform-pill-icon { color: #25D1DA; }
+
+/* Ombres tramées (ambient.js) : on garde le reflet intérieur des cartes */
+.previous-release-card.has-aura,
+.previous-release-card.has-aura:hover,
+.promo-card.has-aura,
+.promo-card.has-aura:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}

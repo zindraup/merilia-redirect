@@ -194,28 +194,198 @@
   }
 
   // ─── COMPORTEMENTS ───────────────────────────────────────────
+  // Écrans tactiles : les barres d'écoute deviennent des curseurs « glisser pour écouter »
+  const CAN_SLIDE = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let sliderHintDone = false;
+
   function bindPlatformList(rel) {
     root.querySelectorAll('.platform-item').forEach(btn => {
       const key = btn.dataset.platform;
-      btn.addEventListener('click', () => M.openPlatform(rel, key, btn));
       btn.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           M.openPlatform(rel, key, btn);
         }
       });
-      // Glisser vers la droite = écouter (comme avant)
-      let startX = 0;
-      btn.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
-      btn.addEventListener('touchmove', e => {
-        if (e.touches[0].clientX - startX > 70) M.openPlatform(rel, key, btn);
-      }, { passive: true });
+      if (CAN_SLIDE) setupSlider(btn, rel, key);
+      else btn.addEventListener('click', () => M.openPlatform(rel, key, btn));
     });
 
     root.querySelectorAll('.platform-pill').forEach(pill => {
       const other = M.byId(pill.dataset.release);
       if (other) M.bindPlatform(pill, other, pill.dataset.platform);
     });
+  }
+
+  /**
+   * Curseur « glisser pour écouter » (mobile) :
+   * - la case de l'icône suit le doigt, une traînée blanche discrète la suit ;
+   * - au-delà de 62 % (ou avec un geste rapide) → la poignée file au bout et ouvre ;
+   *   sinon elle revient avec un petit rebond élastique ;
+   * - un tap fait tout le trajet automatiquement puis ouvre ;
+   * - un geste vertical laisse défiler la page (touch-action: pan-y).
+   */
+  function setupSlider(item, rel, key) {
+    const knob = item.querySelector('.platform-icon-box');
+    if (!knob) return;
+    item.classList.add('is-slider');
+    const action = item.querySelector('.platform-item-action');
+    if (action) action.innerHTML = 'GLISSER<span class="slide-chevrons" aria-hidden="true">›››</span>';
+    const fill = document.createElement('div');
+    fill.className = 'slide-fill';
+    fill.setAttribute('aria-hidden', 'true');
+    item.prepend(fill);
+
+    const THRESHOLD = 0.62;
+    const easeOutCubic = k => 1 - Math.pow(1 - k, 3);
+    const easeInOutCubic = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+    const easeOutBack = k => { const c1 = 1.3, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+    // petite vibration (Android ; iOS n'en a pas) — seulement après un vrai toucher
+    const buzz = ms => {
+      const ua = navigator.userActivation;
+      if (navigator.vibrate && (!ua || ua.hasBeenActive)) { try { navigator.vibrate(ms); } catch (_) {} }
+    };
+
+    let x = 0, raf = 0, state = 'idle';                  // idle | drag | done
+    let tracking = false, dragging = false, armed = false;
+    let startX = 0, startY = 0, startT = 0, baseX = 0, lastX = 0, lastT = 0, vx = 0;
+
+    const maxX = () => {
+      const cs = getComputedStyle(knob);
+      return Math.max(0, item.clientWidth - knob.offsetWidth - parseFloat(cs.marginLeft) * 2);
+    };
+    const set = (nx) => {
+      x = nx;
+      const m = maxX();
+      const p = m > 0 ? Math.max(0, Math.min(1, nx / m)) : 0;
+      item.style.setProperty('--sx', nx.toFixed(2) + 'px');
+      item.style.setProperty('--sp', p.toFixed(4));
+    };
+    const tween = (to, dur, ease, done) => {
+      cancelAnimationFrame(raf);
+      const from = x, t0 = performance.now();
+      if (REDUCE_MOTION) dur = Math.min(dur, 120);
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / dur);
+        set(from + (to - from) * ease(k));
+        if (k < 1) raf = requestAnimationFrame(step);
+        else if (done) done();
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const setArmed = (on) => {
+      if (on === armed) return;
+      armed = on;
+      item.classList.toggle('is-armed', on);
+      if (on) buzz(8);
+    };
+
+    const springBack = () => {
+      setArmed(false);
+      tween(0, 520, easeOutBack, () => { state = 'idle'; });
+    };
+
+    // Ouverture : appelée tout de suite (pendant le geste, pour ne pas être bloquée
+    // comme pop-up), pendant que la poignée finit sa course.
+    const complete = (dur) => {
+      state = 'done';
+      setArmed(true);
+      item.classList.add('is-complete');
+      M.openPlatform(rel, key, item);
+      tween(maxX(), dur, easeOutCubic);
+      setTimeout(resetAfterOpen, 1400);
+    };
+    function resetAfterOpen() {
+      if (state !== 'done') return;
+      item.classList.remove('is-complete');
+      setArmed(false);
+      tween(0, 620, easeOutBack, () => { state = 'idle'; });
+    }
+    // Retour sur la page après l'ouverture de l'app : la barre se remet en place
+    window.addEventListener('pageshow', () => { if (state === 'done') resetAfterOpen(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state === 'done') setTimeout(resetAfterOpen, 250);
+    });
+
+    item.addEventListener('pointerdown', (e) => {
+      if (state === 'done' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      cancelAnimationFrame(raf);                         // reprend la poignée en vol
+      tracking = true; dragging = false;
+      startX = lastX = e.clientX; startY = e.clientY;
+      startT = lastT = performance.now();
+      baseX = Math.max(0, x); vx = 0;
+    });
+
+    item.addEventListener('pointermove', (e) => {
+      if (!tracking) return;
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (!dragging) {
+        if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+          dragging = true; state = 'drag';
+          item.classList.add('is-dragging');
+          try { item.setPointerCapture(e.pointerId); } catch (_) {}
+        } else if (Math.abs(dy) > 10) {
+          tracking = false;                              // c'est un défilement vertical
+          return;
+        } else return;
+      }
+      const m = maxX(), raw = baseX + dx;
+      // résistance élastique aux deux extrémités
+      const nx = raw < 0 ? raw * 0.22 : raw > m ? m + (raw - m) * 0.22 : raw;
+      set(nx);
+      const now = performance.now(), dt = Math.max(1, now - lastT);
+      vx = 0.7 * ((e.clientX - lastX) / dt) + 0.3 * vx;  // px/ms, lissée
+      lastX = e.clientX; lastT = now;
+      setArmed(nx >= m * THRESHOLD);
+    });
+
+    const endDrag = (cancelled) => {
+      if (!tracking) return;
+      tracking = false;
+      if (!dragging) {
+        // tap : la poignée fait le trajet toute seule
+        if (!cancelled && performance.now() - startT < 600 && state === 'idle') {
+          state = 'done';
+          item.classList.add('is-complete');
+          setArmed(true);
+          M.openPlatform(rel, key, item);
+          tween(maxX(), 340, easeInOutCubic);
+          setTimeout(resetAfterOpen, 1400);
+        }
+        return;
+      }
+      dragging = false;
+      item.classList.remove('is-dragging');
+      const m = maxX();
+      const flick = vx > 0.55 && x > m * 0.2;
+      if (!cancelled && (x >= m * THRESHOLD || flick)) {
+        const remaining = Math.max(0, m - x) / (m || 1);
+        complete(140 + remaining * 220);
+      } else {
+        springBack();
+      }
+    };
+    item.addEventListener('pointerup', () => endDrag(false));
+    item.addEventListener('pointercancel', () => endDrag(true));
+    item.addEventListener('lostpointercapture', () => { if (tracking && dragging) endDrag(false); });
+    item.addEventListener('contextmenu', (e) => e.preventDefault()); // pas de menu à l'appui long
+
+    // Petite invitation à glisser sur la première barre visible (une seule fois)
+    if (!sliderHintDone && !REDUCE_MOTION && 'IntersectionObserver' in window) {
+      sliderHintDone = true;
+      const io = new IntersectionObserver((entries) => {
+        if (!entries.some(en => en.isIntersecting)) return;
+        io.disconnect();
+        setTimeout(() => {
+          if (state !== 'idle' || tracking) return;
+          tween(22, 300, easeOutCubic, () => {
+            if (state === 'idle' && !tracking) tween(0, 560, easeOutBack);
+          });
+        }, 900);
+      }, { threshold: 0.9 });
+      io.observe(item);
+    }
   }
 
   // Masque "ÉCOUTER" quand la place manque

@@ -50,14 +50,14 @@
   <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Moteur de transition fluide de pages -->
-  <link rel="stylesheet" href="transitions.css?v=20261130b">
+  <link rel="stylesheet" href="transitions.css?v=20261130c">
   <noscript><style>body { opacity: 1 !important; }</style></noscript>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="cover_subtil_sm.jpg">
 
-  <link rel="stylesheet" href="home.css?v=20261130b">
+  <link rel="stylesheet" href="home.css?v=20261130c">
   <!-- Lueur du fond, grain et ombres tramées : communs à toutes les pages -->
-  <link rel="stylesheet" href="ambient.css?v=20261130b">
+  <link rel="stylesheet" href="ambient.css?v=20261130c">
 </head>
 
 <body>
@@ -66,7 +66,7 @@
     <div class="bg-blur-orb" id="ambient-orb"></div>
   </div>
   <div class="bg-noise" aria-hidden="true"></div>
-  <script src="ambient.js?v=20261130b"></script>
+  <script src="ambient.js?v=20261130c"></script>
 
 
 
@@ -181,10 +181,10 @@
 
   <!-- Modale pre-save injectée dynamiquement par modal.js -->
 
-  <script src="config.js?v=20261130b"></script>
-  <script src="site.js?v=20261130b"></script>
-  <script src="transitions.js?v=20261130b"></script>
-  <script src="modal.js?v=20261130b"></script>
+  <script src="config.js?v=20261130c"></script>
+  <script src="site.js?v=20261130c"></script>
+  <script src="transitions.js?v=20261130c"></script>
+  <script src="modal.js?v=20261130c"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const M = window.MERILIA;
@@ -344,6 +344,25 @@
 
         grid.appendChild(card);
       });
+
+      // Ordinateur : discographie en long, toujours symétrique.
+      // On prend le moins de rangées possible, puis on répartit les cartes à égalité
+      // (4 titres : 4 sur une ligne, sinon 2 + 2 — jamais 3 + 1).
+      // Téléphone (≤ 600 px) : 2 cartes par ligne, comme avant (géré en CSS).
+      const balanceGrid = () => {
+        const cards = grid.children.length;
+        if (!cards || window.innerWidth <= 600) { grid.style.maxWidth = ''; return; }
+        const cs = getComputedStyle(grid);
+        const gap = parseFloat(cs.columnGap || cs.gap) || 16;
+        const cardW = grid.firstElementChild.offsetWidth || 220;
+        const room = grid.parentElement.clientWidth;
+        const fit = Math.max(1, Math.floor((room + gap) / (cardW + gap)));
+        const rows = Math.ceil(cards / fit);
+        const cols = Math.ceil(cards / rows);
+        grid.style.maxWidth = `${cols * cardW + (cols - 1) * gap}px`;
+      };
+      balanceGrid();
+      window.addEventListener('resize', balanceGrid);
 
       // Bio dynamique
       const bioEl = document.querySelector('.about-desc');

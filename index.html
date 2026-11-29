@@ -55,7 +55,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="cover_subtil_sm.jpg">
 
-  <link rel="stylesheet" href="home.css?v=20261130c">
+  <link rel="stylesheet" href="home.css?v=20261130f">
   <!-- Lueur du fond, grain et ombres tramées : communs à toutes les pages -->
   <link rel="stylesheet" href="ambient.css?v=20261130c">
 </head>
@@ -66,7 +66,7 @@
     <div class="bg-blur-orb" id="ambient-orb"></div>
   </div>
   <div class="bg-noise" aria-hidden="true"></div>
-  <script src="ambient.js?v=20261130e"></script>
+  <script src="ambient.js?v=20261130f"></script>
 
 
 
@@ -216,17 +216,38 @@
       // Mini compte à rebours (jours · heures · minutes), mis à jour chaque minute
       if (!released) {
         const cd = document.getElementById('hero-countdown');
-        const unit = (v, l) => `<span class="hc-unit"><b>${v}</b>${l}</span>`;
+        // même style que le compte à rebours de la page du titre, en plus petit
+        const LABELS = { d: 'Jours', h: 'Heures', m: 'Minutes' };
+        cd.innerHTML = Object.keys(LABELS).map((k, i) => `
+          ${i ? '<span class="hc-sep" aria-hidden="true">:</span>' : ''}
+          <span class="hc-unit">
+            <span class="hc-box"><span class="hc-val" data-k="${k}">--</span></span>
+            <span class="hc-label">${LABELS[k]}</span>
+          </span>`).join('');
+        const vals = {}, prev = {};
+        cd.querySelectorAll('.hc-val').forEach(el => { vals[el.dataset.k] = el; });
+        let timer = 0;
         const tick = () => {
           const diff = M.releaseTime(featured) - Date.now();
-          if (diff <= 0) { cd.hidden = true; return; }
-          const d = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5), m = Math.floor(diff % 36e5 / 6e4);
-          cd.innerHTML = (d ? unit(d, 'j') : '') + unit(h, 'h') + unit(String(m).padStart(2, '0'), 'min');
-          cd.setAttribute('aria-label', `Sortie dans ${d} jours, ${h} heures et ${m} minutes`);
+          if (diff <= 0) { cd.hidden = true; clearInterval(timer); return; }
+          const now = {
+            d: String(Math.floor(diff / 864e5)).padStart(2, '0'),
+            h: String(Math.floor(diff % 864e5 / 36e5)).padStart(2, '0'),
+            m: String(Math.floor(diff % 36e5 / 6e4)).padStart(2, '0')
+          };
+          for (const k in now) {
+            if (now[k] === prev[k]) continue;
+            vals[k].textContent = now[k];
+            vals[k].classList.remove('tick');
+            void vals[k].offsetWidth;
+            vals[k].classList.add('tick');
+            prev[k] = now[k];
+          }
+          cd.setAttribute('aria-label', `Sortie dans ${+now.d} jours, ${+now.h} heures et ${+now.m} minutes`);
           cd.hidden = false;
         };
         tick();
-        setInterval(tick, 30000);
+        timer = setInterval(tick, 1000);
       }
 
       const triggerFeatured = (e) => {

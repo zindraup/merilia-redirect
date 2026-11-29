@@ -33,6 +33,7 @@
   // c'est le CSS de chaque élément qui l'utilise.
   const LIVE_FILL = [
     { sel: '.cd-box', white: 0.03 }, // cases du compte à rebours
+    { sel: '.hc-box', white: 0.03 }, // mini compte à rebours de l'accueil
     // (option hoverWhite: couleur au survol, dans --live-bg-hover)
   ];
   const GRAIN_OPACITY = 0.15;        // opacité du grain au centre (cf. ambient.css)

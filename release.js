@@ -424,20 +424,25 @@
       const available = item.clientWidth - iconW;
       item.classList.toggle('hide-action', available < nameEl.scrollWidth + actionEl.scrollWidth + 28 + 16 + 8);
     });
-    // Petits boutons des autres titres : c'est « ÉCOUTER » qui disparaît quand la
-    // place manque, jamais le nom de la plateforme
-    root.querySelectorAll('.platform-pill').forEach(pill => {
+    // Petits boutons des autres titres : « ÉCOUTER » s'affiche partout ou nulle
+    // part. Il faut que, sur chaque bouton, il tienne en gardant au moins
+    // l'écart normal (celui des boutons) avec le nom de la plateforme ; sinon on le cache sur tous
+    // (jamais le nom de la plateforme).
+    const pills = [...root.querySelectorAll('.platform-pill')];
+    pills.forEach(p => p.classList.remove('hide-action')); // mesure avec « ÉCOUTER » affiché
+    const fits = pills.every(pill => {
       const icon = pill.querySelector('.platform-pill-icon');
       const name = pill.querySelector('.platform-pill-name');
       const action = pill.querySelector('.platform-pill-action');
-      if (!name || !action) return;
-      pill.classList.remove('hide-action'); // mesure avec « ÉCOUTER » affiché
+      if (!name || !action) return true;
+      if (getComputedStyle(action).display === 'none') return false;
       const cs = getComputedStyle(pill);
       const gap = parseFloat(cs.columnGap || cs.gap) || 0;
       const needed = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) +
         (icon ? icon.offsetWidth + gap : 0) + name.scrollWidth + gap + action.scrollWidth + 2;
-      pill.classList.toggle('hide-action', pill.clientWidth < needed);
+      return pill.clientWidth >= needed;
     });
+    pills.forEach(p => p.classList.toggle('hide-action', !fits));
   }
   // la police peut finir de charger après le premier calcul
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateActionVisibility());

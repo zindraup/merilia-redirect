@@ -1216,3 +1216,203 @@ body {
 .promo-card.has-aura:hover {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
 }
+
+
+/* ===================================================
+   REFONTE UI (branche refonte-ui)
+   Même hiérarchie que la home (logotype + grand titre du morceau),
+   tailles de texte ≥ 11 px, zones tactiles ≥ 44 px, plateformes secondaires
+   repliées, libellé « GLISSER » lisible.
+   =================================================== */
+
+/* Logotype MERILIA, comme sur la home */
+.artist-name {
+  font-size: clamp(20px, 5.4vw, 26px);
+  letter-spacing: 0.42em;
+  margin-right: -0.42em;
+  margin-bottom: 12px;
+  filter: none;
+}
+
+/* Titre du morceau : même style que sur la home (majuscules, chrome) */
+.track-title {
+  font-size: clamp(30px, 8.5vw, 44px);
+  font-weight: 900;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.05;
+  opacity: 1;
+  color: #fff;
+  background: linear-gradient(135deg, #888 0%, var(--silver-bright) 35%, #fff 50%, var(--silver-bright) 65%, #888 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: fadeIn .8s .3s both, chromeShift 8s ease-in-out infinite;
+  margin-bottom: 30px;
+}
+
+/* Tailles de texte minimales */
+.release-badge,
+.section-divider .badge,
+.cd-label,
+.platform-pill-action {
+  font-size: 11px;
+}
+
+.prev-tag,
+.promo-tag {
+  font-size: 11px;
+}
+
+.platform-item-action {
+  font-size: 11px;
+}
+
+/* « GLISSER » : couleur unie qui « respire » (le reflet en dégradé abîmait le G) */
+.platform-item.is-slider .platform-item-action {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--t2);
+  -webkit-text-fill-color: currentColor;
+  animation: slideBreath 2.6s ease-in-out infinite;
+}
+
+@keyframes slideBreath {
+  0%, 100% { color: var(--t3); }
+  50%      { color: #fff; }
+}
+
+/* Bouton « PAGE ↗ » des autres titres : 40 px de haut */
+.prev-action-btn {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 11px;
+}
+
+.promo-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Plateformes secondaires, repliées derrière « Autres plateformes » */
+.platform-more {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+}
+
+.platform-more[hidden] {
+  display: none;
+}
+
+.platform-more.is-open {
+  opacity: 1;
+  transform: none;
+}
+
+.platform-more-btn {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  border-radius: 20px;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: var(--t2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease), background-color 0.25s var(--ease);
+}
+
+.platform-more-btn .platform-more-names {
+  margin-left: auto;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--t3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.platform-more-btn svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.platform-more-btn:hover,
+.platform-more-btn:focus-visible {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+/* Liens sociaux avec libellé, comme sur la home */
+.social-links {
+  gap: 24px;
+}
+
+.social-link {
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--t2);
+}
+
+/* Focus clavier visible */
+.prev-header-link:focus-visible,
+.promo-card:focus-visible,
+.site-link-card:focus-visible,
+.social-link:focus-visible,
+.platform-more-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 3px;
+}
+
+/* Libellé sur une ligne ; sur les petits écrans, pas de liste de noms (évite « A… ») */
+.platform-more-btn > span:first-child {
+  white-space: nowrap;
+}
+
+@media (max-width: 440px) {
+  .platform-more-btn .platform-more-names {
+    display: none;
+  }
+
+  .platform-more-btn svg {
+    margin-left: auto;
+  }
+}
+
+/* Cartes « aussi disponible » à la suite : un espace entre elles */
+.previous-release-card + .previous-release-card {
+  margin-top: 16px;
+}
+
+/* Bouton fermer de la fenêtre TikTok : 40 px */
+.tt-modal-close {
+  width: 40px;
+  height: 40px;
+}

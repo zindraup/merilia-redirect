@@ -1031,3 +1031,285 @@ body {
     padding: 24px 18px;
   }
 }
+
+
+/* ===================================================
+   REFONTE UI (branche refonte-ui)
+   Logotype, haut de page en 2 colonnes sur ordinateur, tailles de texte
+   minimales, zones tactiles ≥ 44 px, discographie en carrousel sur mobile,
+   focus clavier visible.
+   =================================================== */
+
+/* ── Logotype ────────────────────────────────────── */
+.home-brand {
+  margin: 30px 0 6px;
+  text-align: center;
+  animation: fadeInUp .8s .05s both;
+}
+
+.brand-wordmark {
+  font-size: clamp(22px, 5.4vw, 30px);
+  font-weight: 900;
+  letter-spacing: 0.42em;
+  margin-right: -0.42em; /* compense l'espacement après la dernière lettre */
+  text-transform: uppercase;
+  line-height: 1;
+  background: linear-gradient(135deg, #888 0%, var(--silver-bright) 35%, #fff 50%, var(--silver-bright) 65%, #888 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: chromeShift 8s ease-in-out infinite;
+}
+
+.brand-tagline {
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+
+/* ── Haut de page ────────────────────────────────── */
+.hero-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.hero-section .hero-artwork-frame {
+  margin-bottom: 22px;
+}
+
+.hero-badge {
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+
+.hero-meta-sub {
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+/* Mini compte à rebours : « 10 j · 23 h · 59 min » */
+.hero-countdown {
+  display: inline-flex;
+  gap: 6px;
+  margin-bottom: 20px;
+  animation: fadeInUp .8s .45s both;
+}
+
+.hero-countdown[hidden] {
+  display: none;
+}
+
+.hc-unit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: rgb(16, 16, 18);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--t3);
+  font-variant-numeric: tabular-nums;
+}
+
+.hc-unit b {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.hero-cta-btn {
+  height: 52px;
+  font-size: 13px;
+}
+
+/* Ordinateur : pochette à gauche, infos à droite */
+@media (min-width: 900px) {
+  .home-brand {
+    margin-top: 44px;
+  }
+
+  .hero-section {
+    max-width: 920px;
+    margin: 40px auto 56px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 64px;
+    text-align: left;
+  }
+
+  .hero-section .hero-artwork-frame {
+    width: 320px;
+    height: 320px;
+    margin-bottom: 0;
+  }
+
+  .hero-info {
+    align-items: flex-start;
+  }
+
+  .hero-track-title {
+    font-size: clamp(44px, 5vw, 64px);
+    margin-bottom: 8px;
+  }
+
+  .hero-meta-sub {
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+
+  .hero-quick-platforms {
+    justify-content: flex-start;
+  }
+}
+
+/* ── Séparateurs de section ──────────────────────── */
+.section-divider .divider-title {
+  font-size: 11px;
+}
+
+/* ── Discographie ────────────────────────────────── */
+.release-card-tag {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.release-card.is-upcoming .release-card-tag {
+  color: #fff;
+  opacity: 1;
+}
+
+.release-card-year {
+  font-size: 12px;
+}
+
+.card-action-listen {
+  font-size: 11px;
+  min-height: 40px;
+}
+
+/* Bouton « page » : 40 px visibles, zone tactile de 44 px */
+.card-action-page-link {
+  position: relative;
+  width: 40px;
+  height: 40px;
+}
+
+.card-action-page-link::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+}
+
+.card-action-page-link svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Ordinateur : vraie grille, jusqu'à 4 titres par ligne */
+@media (min-width: 601px) {
+  .discography-section {
+    max-width: 940px;
+  }
+
+  .section-divider {
+    max-width: 940px;
+  }
+
+  .releases-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    max-width: 940px;
+    margin: 0 auto;
+  }
+
+  .release-card {
+    width: auto;
+  }
+}
+
+/* Téléphone : carrousel horizontal (plus de carte orpheline au milieu) */
+@media (max-width: 600px) {
+  .discography-section {
+    width: calc(100% + 40px);
+    margin: 0 -20px;
+  }
+
+  .releases-grid {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 20px;
+    padding: 16px 20px 36px;
+    gap: 14px;
+    scrollbar-width: none;
+  }
+
+  .releases-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .release-card {
+    flex: 0 0 62%;
+    width: auto;
+    scroll-snap-align: start;
+  }
+
+  .release-card-year {
+    font-size: 12px;
+  }
+}
+
+/* ── Biographie : texte aligné à gauche, plus facile à lire ── */
+.about-desc {
+  text-align: left;
+  max-width: 60ch;
+}
+
+/* ── Pied de page ────────────────────────────────── */
+.footer-copy {
+  font-size: 11px;
+}
+
+/* ── Focus clavier visible partout ───────────────── */
+.page-main a:focus-visible,
+.page-main button:focus-visible,
+.release-card:focus-visible,
+.sheet-platform-row:focus-visible,
+.sheet-close-btn:focus-visible,
+.sheet-dedicated-link:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 3px;
+}
+
+.hero-artwork-frame:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 6px;
+}
+
+/* Fenêtre d'écoute : étiquette lisible */
+.sheet-tag {
+  font-size: 11px;
+}
+
+/* Zones tactiles du pied de page et du bouton fermer */
+.footer-social-link {
+  min-height: 44px;
+  padding: 0 6px;
+}
+
+.sheet-close-btn {
+  width: 40px;
+  height: 40px;
+}

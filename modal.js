@@ -304,6 +304,142 @@
       color: var(--t2, rgba(240, 240, 248, 0.75)) !important;
     }
 
+    /* ── Refonte UI : poignée, bouton fermer, sélecteur plus grand ── */
+    .modal-handle {
+      display: none;
+      width: 38px;
+      height: 4px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: -14px auto 18px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--t2, rgba(240, 240, 248, 0.75));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color .25s ease, background-color .25s ease, border-color .25s ease;
+    }
+
+    .modal-close svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+    }
+
+    .modal-close:hover,
+    .modal-close:focus-visible {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .option-btn {
+      min-height: 44px;
+      font-size: 12px !important;
+    }
+
+    .modal-card :focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.85);
+      outline-offset: 3px;
+    }
+
+    /* Après l'inscription : suivre MERILIA */
+    .follow-prompt {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .follow-prompt[hidden] {
+      display: none;
+    }
+
+    .follow-prompt p {
+      font-size: 13px !important;
+      color: var(--t2, rgba(240, 240, 248, 0.75)) !important;
+      margin-bottom: 12px !important;
+    }
+
+    .follow-links {
+      display: flex;
+      gap: 10px;
+    }
+
+    .follow-link {
+      flex: 1;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 50px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background-color .25s ease, border-color .25s ease;
+    }
+
+    .follow-link svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .follow-link:hover,
+    .follow-link:focus-visible {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Téléphone : volet qui monte du bas (comme la fenêtre d'écoute) */
+    @media (max-width: 640px) {
+      .modal-card {
+        top: auto;
+        bottom: var(--kb-offset, 0px);
+        left: 0;
+        width: 100%;
+        max-width: none;
+        border-radius: 28px 28px 0 0;
+        border-bottom: none;
+        padding: 30px 22px calc(26px + env(safe-area-inset-bottom, 0px));
+        transform: translateY(100%);
+        opacity: 1;
+        max-height: 92vh;
+      }
+
+      .modal-ov.active .modal-card,
+      .modal-card.keyboard-up {
+        transform: translateY(0) !important;
+      }
+
+      .modal-handle {
+        display: block;
+      }
+
+      .modal-close {
+        top: 16px;
+        right: 16px;
+      }
+    }
+
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-8px); }
@@ -323,6 +459,10 @@
   const MODAL_HTML = `
     <div class="modal-ov" id="modal" role="dialog" aria-modal="true" aria-hidden="true">
       <div class="modal-card">
+        <div class="modal-handle" aria-hidden="true"></div>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Fermer">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
         <div class="modal-icon" id="modal-main-icon">
           <svg viewBox="0 0 24 24">
             <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
@@ -373,6 +513,11 @@
           </div>
           <h3>T'es bien inscrit(e) !</h3>
           <p id="success-message">Tu recevras le lien direct vers <strong></strong> en avant-première dès sa sortie. 🔥</p>
+
+          <div class="follow-prompt" id="follow-prompt" hidden>
+            <p>En attendant, suis MERILIA pour ne rien rater :</p>
+            <div class="follow-links" id="follow-links"></div>
+          </div>
 
           <div id="spotify-prompt" class="spotify-prompt">
             <p style="font-size: 13px; color: var(--t2, #ccc); margin-bottom: 14px;">Veux-tu aussi ajouter <strong class="modal-track-name"></strong> directement sur ton Spotify ?</p>
@@ -676,6 +821,45 @@
       modal.setAttribute('aria-hidden', 'true');
       card.classList.remove('keyboard-up');
       isBackdropClick = false;
+    }
+
+    const btnClose = document.getElementById('modal-close');
+    if (btnClose) btnClose.addEventListener('click', closeModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+    });
+
+    // Boutons « suivre » (liens de config.js)
+    const socials = (typeof CONFIG !== 'undefined' && CONFIG.socials) || {};
+    const FOLLOW_ICONS = {
+      instagram: '<svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 3.6a6.2 6.2 0 100 12.4 6.2 6.2 0 000-12.4zM12 16a4 4 0 110-8 4 4 0 010 8zm6.4-11.8a1.4 1.4 0 100 2.9 1.4 1.4 0 000-2.9z"/></svg>',
+      tiktok: '<svg viewBox="0 0 24 24"><path d="M12.5 0h3.9c.1 1.5.6 3.1 1.8 4.2 1.1 1.1 2.7 1.6 4.2 1.8v4c-1.4 0-2.9-.4-4.2-1-.6-.3-1.1-.6-1.6-.9v8.7c-.1 1.4-.5 2.8-1.4 3.9-1.3 1.9-3.6 3.2-5.9 3.2-1.4.1-2.9-.3-4.1-1-2-1.2-3.4-3.4-3.6-5.7v-1.5c.2-1.9 1.1-3.7 2.6-5 1.7-1.4 4-2.1 6.2-1.7v4.4c-.9-.3-2-.2-2.8.4-.5.4-.9 1-1 1.6-.1.7 0 1.3.3 1.9.4.7 1.2 1.2 2 1.2.9.1 1.8-.2 2.5-.9.6-.6.8-1.5.8-2.3V0z"/></svg>'
+    };
+    const followLinks = document.getElementById('follow-links');
+    const followPrompt = document.getElementById('follow-prompt');
+    if (followLinks && followPrompt) {
+      [['instagram', 'Instagram'], ['tiktok', 'TikTok']].forEach(([k, label]) => {
+        if (!socials[k]) return;
+        const a = document.createElement('a');
+        a.className = 'follow-link';
+        a.href = socials[k];
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.innerHTML = FOLLOW_ICONS[k] + '<span>' + label + '</span>';
+        followLinks.appendChild(a);
+      });
+      followPrompt.hidden = !followLinks.children.length;
+    }
+
+    // Téléphone : le volet reste au-dessus du clavier
+    if (window.visualViewport) {
+      const placeAboveKeyboard = () => {
+        const vv = window.visualViewport;
+        const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+        card.style.setProperty('--kb-offset', covered > 60 ? covered + 'px' : '0px');
+      };
+      window.visualViewport.addEventListener('resize', placeAboveKeyboard);
+      window.visualViewport.addEventListener('scroll', placeAboveKeyboard);
     }
 
     if (btnSuccessClose) btnSuccessClose.addEventListener('click', closeModal);

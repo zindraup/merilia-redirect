@@ -27,10 +27,10 @@
   // Ordre d'affichage des plateformes
   const PLATFORMS = [
     { key: 'spotify', name: 'Spotify' },
-    { key: 'apple', name: 'Apple Music' },
+    { key: 'apple', name: 'Apple Music', short: 'Apple' },
     { key: 'youtube', name: 'YouTube' },
     { key: 'deezer', name: 'Deezer' },
-    { key: 'amazon', name: 'Amazon Music' },
+    { key: 'amazon', name: 'Amazon Music', short: 'Amazon' },
     { key: 'tidal', name: 'Tidal' },
     { key: 'qobuz', name: 'Qobuz' }
   ];
@@ -71,6 +71,15 @@
   function year(rel) {
     const t = time(rel);
     return t === null ? (rel.year || '') : String(new Date(t).getFullYear());
+  }
+
+  // Date de sortie lisible, à l'heure de Paris : « 10 décembre » (+ l'année si ce n'est pas l'année en cours)
+  function releaseDateLabel(rel) {
+    const t = time(rel);
+    if (t === null) return '';
+    const d = new Date(t);
+    const sameYear = d.getFullYear() === new Date().getFullYear();
+    return d.toLocaleDateString('fr-FR', Object.assign({ day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }, sameYear ? {} : { year: 'numeric' }));
   }
 
   // Le titre mis en avant : le plus récent (même s'il est encore en pre-save)
@@ -206,6 +215,7 @@
     copyText,
     thumb,
     coverAttrs,
-    setCover
+    setCover,
+    releaseDateLabel
   };
 })();

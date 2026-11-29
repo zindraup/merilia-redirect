@@ -50,14 +50,14 @@
   <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Moteur de transition fluide de pages -->
-  <link rel="stylesheet" href="transitions.css?v=20261129b">
+  <link rel="stylesheet" href="transitions.css?v=20261130">
   <noscript><style>body { opacity: 1 !important; }</style></noscript>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="cover_subtil_sm.jpg">
 
-  <link rel="stylesheet" href="home.css?v=20261129b">
+  <link rel="stylesheet" href="home.css?v=20261130">
   <!-- Lueur du fond, grain et ombres tramées : communs à toutes les pages -->
-  <link rel="stylesheet" href="ambient.css?v=20261129b">
+  <link rel="stylesheet" href="ambient.css?v=20261130">
 </head>
 
 <body>
@@ -66,22 +66,20 @@
     <div class="bg-blur-orb" id="ambient-orb"></div>
   </div>
   <div class="bg-noise" aria-hidden="true"></div>
-  <script src="ambient.js?v=20261129b"></script>
+  <script src="ambient.js?v=20261130"></script>
 
 
 
   <main class="page-main">
-    <!-- Titre principal pour Google et les lecteurs d'écran (invisible à l'écran) -->
-    <h1 class="sr-only">MERILIA</h1>
+    <!-- Logotype : le nom de l'artiste, visible dès l'arrivée (titre principal de la page) -->
+    <header class="home-brand">
+      <h1 class="brand-wordmark">MERILIA</h1>
+      <p class="brand-tagline">Pop · Drum &amp; Bass</p>
+    </header>
     <!-- ============================================
          HERO SECTION - DERNIÈRE SORTIE (FEATURED)
          ============================================ -->
     <section class="hero-section" id="hero" aria-label="Sortie musicale">
-      <div class="hero-badge" id="hero-badge">
-        <span class="badge-dot"></span>
-        <span id="hero-badge-text">NOUVEAU SINGLE</span>
-      </div>
-
       <div class="hero-artwork-frame" id="hero-art-frame" role="button" tabindex="0" aria-label="Écouter le morceau">
         <div class="hero-artwork-clip">
           <img src="cover_subtil_sm.jpg" data-full="cover_subtil.jpg" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0){this.src=this.dataset.full}" alt="Pochette MERILIA" class="hero-artwork-img" id="hero-cover-img">
@@ -89,16 +87,26 @@
       </div>
 
 
-      <h2 class="hero-track-title" id="hero-title">SUBTIL</h2>
-      <p class="hero-meta-sub" id="hero-meta">Nouveau single disponible</p>
+      <div class="hero-info">
+        <div class="hero-badge" id="hero-badge">
+          <span class="badge-dot"></span>
+          <span id="hero-badge-text">NOUVEAU SINGLE</span>
+        </div>
 
-      <button type="button" class="hero-cta-btn" id="hero-cta-btn">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-        <span id="hero-cta-text">ÉCOUTER LE TITRE</span>
-      </button>
+        <h2 class="hero-track-title" id="hero-title">SUBTIL</h2>
+        <p class="hero-meta-sub" id="hero-meta">Nouveau single disponible</p>
 
-      <!-- Raccourcis directs 1-tap vers les principales plateformes (peuplé dynamiquement) -->
-      <div class="hero-quick-platforms" id="hero-quick-links"></div>
+        <!-- Mini compte à rebours avant la sortie (rempli par le script) -->
+        <div class="hero-countdown" id="hero-countdown" aria-live="off" hidden></div>
+
+        <button type="button" class="hero-cta-btn" id="hero-cta-btn">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+          <span id="hero-cta-text">ÉCOUTER LE TITRE</span>
+        </button>
+
+        <!-- Raccourcis directs 1-tap vers les principales plateformes (peuplé dynamiquement) -->
+        <div class="hero-quick-platforms" id="hero-quick-links"></div>
+      </div>
     </section>
 
     <!-- Séparateur de section -->
@@ -174,10 +182,10 @@
 
   <!-- Modale pre-save injectée dynamiquement par modal.js -->
 
-  <script src="config.js?v=20261129b"></script>
-  <script src="site.js?v=20261129b"></script>
-  <script src="transitions.js?v=20261129b"></script>
-  <script src="modal.js?v=20261129b"></script>
+  <script src="config.js?v=20261130"></script>
+  <script src="site.js?v=20261130"></script>
+  <script src="transitions.js?v=20261130"></script>
+  <script src="modal.js?v=20261130"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const M = window.MERILIA;
@@ -198,11 +206,29 @@
       document.getElementById('hero-title').textContent = featured.title;
       M.setCover(heroCover, featured);
       heroCover.alt = `${M.artist} - ${featured.title}`;
-      document.getElementById('hero-badge-text').textContent = released ? 'NOUVEAU SINGLE' : 'NOUVEAU SINGLE · PRE-SAVE';
+      // Une seule mention « pre-save » (le bouton) ; le reste dit ce qui manque : la date
+      document.getElementById('hero-badge-text').textContent = released ? 'NOUVEAU SINGLE' : 'PROCHAIN SINGLE';
+      const dateLabel = M.releaseDateLabel(featured);
       document.getElementById('hero-meta').textContent = released
-        ? `${year ? year + ' · ' : ''}Single`
-        : `${year ? year + ' · ' : ''}Single · En pré-sauvegarde`;
+        ? `Single · ${dateLabel ? 'sorti le ' + dateLabel : year}`
+        : `Sortie le ${dateLabel}`;
       document.getElementById('hero-cta-text').textContent = released ? 'ÉCOUTER' : 'PRE-SAVE';
+
+      // Mini compte à rebours (jours · heures · minutes), mis à jour chaque minute
+      if (!released) {
+        const cd = document.getElementById('hero-countdown');
+        const unit = (v, l) => `<span class="hc-unit"><b>${v}</b>${l}</span>`;
+        const tick = () => {
+          const diff = M.releaseTime(featured) - Date.now();
+          if (diff <= 0) { cd.hidden = true; return; }
+          const d = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5), m = Math.floor(diff % 36e5 / 6e4);
+          cd.innerHTML = (d ? unit(d, 'j') : '') + unit(h, 'h') + unit(String(m).padStart(2, '0'), 'min');
+          cd.setAttribute('aria-label', `Sortie dans ${d} jours, ${h} heures et ${m} minutes`);
+          cd.hidden = false;
+        };
+        tick();
+        setInterval(tick, 30000);
+      }
 
       const triggerFeatured = (e) => {
         e.preventDefault();
@@ -260,15 +286,17 @@
       // ─── DISCOGRAPHIE ───────────────────────────
       const grid = document.getElementById('releases-grid');
 
-      const releasedTracks = releases.filter(r => M.isReleased(r));
-      const catalogueList = releasedTracks.length ? releasedTracks : releases.filter(r => r.id !== featured.id);
+      // Tous les titres, du plus récent au plus ancien : le prochain en « À venir »
+      const catalogueList = releases;
 
       catalogueList.forEach((rel) => {
         const isOut = M.isReleased(rel);
-        const badge = rel === featured && isOut ? 'NOUVEAU SINGLE' : 'SINGLE';
+        const newestOut = releases.find(r => M.isReleased(r));
+        const badge = !isOut ? 'À VENIR' : rel === newestOut ? 'NOUVEAU' : 'SINGLE';
         const relYear = M.year(rel);
+        const meta = !isOut ? `Sortie le ${M.releaseDateLabel(rel)}` : relYear;
         const card = document.createElement('article');
-        card.className = 'release-card';
+        card.className = 'release-card' + (isOut ? '' : ' is-upcoming');
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', '0');
         card.setAttribute('aria-label', `${rel.title} - ${badge}`);
@@ -285,7 +313,7 @@
           <div class="release-card-body">
             <span class="release-card-tag">${badge}</span>
             <h3 class="release-card-title">${esc(rel.title)}</h3>
-            <p class="release-card-year">${relYear ? esc(relYear) + ' &middot; ' : ''}Single</p>
+            <p class="release-card-year">${esc(meta || '')}</p>
             <div class="release-card-actions">
               <span class="card-action-listen">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>

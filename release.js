@@ -17,8 +17,9 @@
   const root = document.getElementById('release-root');
   let countdownTimer = null;
 
+  // Flèche diagonale ↗ = « ouvrir une page » (même icône que sur la home)
   function arrowSvg(size) {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>`;
   }
 
   function divider(label) {
@@ -41,7 +42,7 @@
 
     if (!released) {
       return `
-        <div class="release-badge" id="release-badge"><span>NOUVEAU SINGLE - PRE-SAVE</span></div>
+        <div class="release-badge" id="release-badge"><span>PROCHAIN SINGLE</span></div>
         ${cover}
         <p class="headline">DISPONIBLE DANS</p>
         <div class="countdown" id="countdown" aria-live="polite">
@@ -66,9 +67,7 @@
     const platforms = order
       .map(k => M.PLATFORMS.find(p => p.key === k))
       .filter(p => M.linkFor(rel, p.key));
-    const list = platforms.length
-      ? `<div class="platform-list">
-          ${platforms.map(p => `
+    const itemHtml = p => `
             <div class="platform-item" data-platform="${p.key}" id="btn-${p.key}" role="button" tabindex="0" aria-label="Écouter sur ${p.name}" style="cursor:pointer;">
               <div class="platform-icon-box">
                 <div class="platform-icon">
@@ -77,7 +76,21 @@
               </div>
               <div class="platform-name">${p.name}</div>
               <span class="platform-item-action">ÉCOUTER</span>
-            </div>`).join('')}
+            </div>`;
+    const MAIN_COUNT = 4;
+    const main = platforms.slice(0, MAIN_COUNT), more = platforms.slice(MAIN_COUNT);
+    const list = platforms.length
+      ? `<div class="platform-list">
+          ${main.map(itemHtml).join('')}
+          ${more.length ? `
+          <div class="platform-more" id="platform-more" hidden>
+            ${more.map(itemHtml).join('')}
+          </div>
+          <button type="button" class="platform-more-btn" id="platform-more-btn" aria-expanded="false" aria-controls="platform-more">
+            <span>Autres plateformes</span>
+            <span class="platform-more-names">${more.map(p => esc(p.short || p.name)).join(' · ')}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>` : ''}
         </div>`
       : `<p class="links-pending">Le titre vient de sortir 🔥<br>Les liens d'écoute arrivent dans quelques instants.</p>`;
 
@@ -117,7 +130,7 @@
         return `
           <a href="${esc(M.linkFor(other, k))}" target="_blank" class="platform-pill" data-platform="${k}" data-release="${esc(other.id)}">
             <div class="platform-pill-icon">${icon}</div>
-            <span class="platform-pill-name">${p.name}</span>
+            <span class="platform-pill-name">${p.short || p.name}</span>
             <span class="platform-pill-action">ÉCOUTER</span>
           </a>`;
       }).join('');
@@ -150,7 +163,7 @@
     // 1. Le titre le plus récent du site (si ce n'est pas celui-ci) → carte promo en haut
     const newest = myIndex > 0 ? all[0] : null;
     if (newest) {
-      html += divider(M.isReleased(newest) ? 'NOUVEAU SINGLE' : 'PROCHAIN SINGLE') + promoCardHtml(newest);
+      html += divider(M.isReleased(newest) ? 'DERNIÈRE SORTIE' : 'À VENIR') + promoCardHtml(newest);
     }
 
     // 2. Les autres titres déjà sortis → cartes avec liens d'écoute directs
@@ -158,17 +171,9 @@
       .filter(r => r.id !== rel.id && r !== newest && M.isReleased(r))
       .slice(0, MAX_OTHER_CARDS);
 
-    let firstOlder = true;
-    previous.forEach(r => {
-      let label = 'AUTRE SINGLE';
-      if (!released && r === previous[0]) {
-        label = `EN ATTENDANT "${rel.title.toUpperCase()}"`;
-      } else if (firstOlder && all.indexOf(r) > myIndex) {
-        label = 'SINGLE PRÉCÉDENT';
-        firstOlder = false;
-      }
-      html += divider(label) + previousCardHtml(r);
-    });
+    // Un seul titre de section pour tous les autres titres sortis
+    if (previous.length) html += divider(released ? 'AUSSI DISPONIBLE' : `EN ATTENDANT ${rel.title.toUpperCase()}`);
+    previous.forEach(r => { html += previousCardHtml(r); });
 
     return html;
   }
@@ -185,9 +190,11 @@
         <div class="social-links">
           ${s.instagram ? `<a href="${esc(s.instagram)}" class="social-link" target="_blank" rel="noopener" aria-label="Instagram">
             <svg class="social-icon" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+            <span>Instagram</span>
           </a>` : ''}
           ${s.tiktok ? `<a href="${esc(s.tiktok)}" class="social-link" target="_blank" rel="noopener" aria-label="TikTok">
             <svg class="social-icon" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.9-.32-1.98-.23-2.81.36-.54.38-.89.98-1.03 1.64-.14.65-.01 1.34.33 1.91.43.72 1.21 1.2 2.04 1.24.89.07 1.83-.23 2.45-.88.6-.61.85-1.48.83-2.33-.03-4.75-.01-9.51-.02-14.26z"/></svg>
+            <span>TikTok</span>
           </a>` : ''}
         </div>
       </footer>`;
@@ -388,6 +395,22 @@
     }
   }
 
+  // « Autres plateformes » : déplie les plateformes secondaires
+  function bindMorePlatforms() {
+    const btn = document.getElementById('platform-more-btn');
+    const more = document.getElementById('platform-more');
+    if (!btn || !more) return;
+    btn.addEventListener('click', () => {
+      more.hidden = false;
+      requestAnimationFrame(() => more.classList.add('is-open'));
+      btn.setAttribute('aria-expanded', 'true');
+      btn.remove();
+      updateActionVisibility();
+      const first = more.querySelector('.platform-item');
+      if (first) first.focus({ preventScroll: true });
+    });
+  }
+
   // Masque "ÉCOUTER" quand la place manque
   function updateActionVisibility() {
     root.querySelectorAll('.platform-item').forEach(item => {
@@ -510,6 +533,7 @@
     root.innerHTML = heroHtml(rel, released) + othersHtml(rel, released) + footerHtml();
 
     bindPlatformList(rel);
+    bindMorePlatforms();
     if (!released) {
       bindPreSave(rel);
       startCountdown(rel);

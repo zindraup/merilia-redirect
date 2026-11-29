@@ -305,6 +305,46 @@
     draw();
   }
 
+  // ─── GRAIN CALÉ SUR LES PIXELS DE L'ÉCRAN ───────────────
+  // Sur téléphone (écrans 2,625×, 3×…), la texture SVG étirée à « 100vh / 2 »
+  // tombait entre deux pixels : les jointures des carreaux formaient de fins
+  // traits verticaux qui bougeaient avec le grain. On dessine donc la texture
+  // une fois, à une taille entière en pixels réels, et chaque saut du grain
+  // se fait d'un nombre entier de pixels réels : aucun ré-échantillonnage.
+  function setupGrain() {
+    const noise = document.querySelector('.bg-noise');
+    if (!noise || !window.Image) return;
+    const dpr = window.devicePixelRatio || 1;
+    const tile = Math.max(256, Math.round(Math.max(window.innerHeight, 400) / 2 * dpr)); // px réels
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tile}" height="${tile}" viewBox="0 0 256 256">`
+      + `<filter id="n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="4" stitchTiles="stitch"/></filter>`
+      + `<rect width="256" height="256" filter="url(#n)"/></svg>`;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = c.height = tile;
+        c.getContext('2d').drawImage(img, 0, 0, tile, tile);
+        const apply = url => {
+          const snap = v => `${Math.round(v * dpr) / dpr}px`;
+          const steps = [[0, 0], [-23, 31], [41, -17], [-48, -36], [19, 47], [-31, 11], [52, 27], [-9, -50]];
+          const css = `@keyframes grainShiftPx {${steps.map(([x, y], i) =>
+            `${i * 12.5}%{transform:translate3d(${snap(x)},${snap(y)},0)}`).join('')}}`
+            + `.bg-noise.has-tile::before{inset:-${snap(60)};`
+            + `background-image:url(${url});background-size:${tile / dpr}px ${tile / dpr}px;`
+            + `animation-name:grainShiftPx}`;
+          const style = document.createElement('style');
+          style.textContent = css;
+          document.head.appendChild(style);
+          noise.classList.add('has-tile');
+        };
+        if (c.toBlob) c.toBlob(b => b && apply(URL.createObjectURL(b)), 'image/png');
+        else apply(c.toDataURL('image/png'));
+      } catch (_) { /* canvas indisponible : on garde la texture CSS */ }
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
   function scanAuras(root) {
     if (root.nodeType !== 1) return;
     if (root.matches(AURA_SELECTOR)) setupAura(root);
@@ -312,6 +352,7 @@
   }
 
   setupBackground();
+  setupGrain();
 
   // Les cartes sont souvent créées en JS après le chargement : on les guette.
   const startAuras = () => {

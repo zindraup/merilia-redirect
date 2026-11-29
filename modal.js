@@ -395,6 +395,79 @@
 
   const SHEET_API_URL = (typeof CONFIG !== 'undefined' && CONFIG.presaveApi) || '';
 
+  // ─── Envoi fiable des inscriptions ───────────────────────────────
+  // Le script Google laisse environ une requête sur deux sans réponse. On lit donc
+  // sa réponse (comme l'admin) au lieu d'envoyer « à l'aveugle » :
+  // - sans réponse au bout de 8 s, on relance en parallèle (3 essais au total) ;
+  // - tant qu'aucune réponse n'est arrivée, l'inscription reste dans une boîte
+  //   d'envoi (localStorage) et repart à la prochaine visite, pendant 14 jours.
+  // Un éventuel doublon est ignoré par l'admin.
+  const OUTBOX_KEY = 'merilia-presave-outbox';
+  const OUTBOX_MAX_AGE = 14 * 864e5;
+  const inFlight = new Set();
+
+  function outboxRead() {
+    try {
+      const list = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]');
+      return Array.isArray(list) ? list.filter(it => it && it.body && Date.now() - it.t < OUTBOX_MAX_AGE) : [];
+    } catch (e) { return []; }
+  }
+  function outboxWrite(list) {
+    try {
+      if (list.length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(list));
+      else localStorage.removeItem(OUTBOX_KEY);
+    } catch (e) { /* stockage indisponible (navigation privée…) : envoi direct seulement */ }
+  }
+  function outboxAdd(body) {
+    const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: Date.now(), body };
+    outboxWrite([...outboxRead(), item]);
+    return item;
+  }
+  function outboxRemove(id) {
+    outboxWrite(outboxRead().filter(it => it.id !== id));
+  }
+
+  function deliver(item) {
+    if (!SHEET_API_URL || inFlight.has(item.id)) return;
+    inFlight.add(item.id);
+    let done = false, launched = 0, failures = 0;
+    const MAX = 3;
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      clearInterval(timer);
+      inFlight.delete(item.id);
+      if (ok) outboxRemove(item.id);
+    };
+    const launch = () => {
+      if (done || launched >= MAX) return;
+      launched++;
+      // keepalive : l'envoi continue même si le visiteur quitte la page aussitôt
+      fetch(SHEET_API_URL, { method: 'POST', body: item.body, keepalive: true })
+        .then(res => {
+          if (res.ok) finish(true);
+          else throw new Error('HTTP ' + res.status);
+        })
+        .catch((e) => {
+          if (done) return;
+          failures++;
+          if (failures >= MAX) { console.warn('[PreSave] envoi reporté à la prochaine visite', e); finish(false); }
+          else launch();
+        });
+    };
+    const timer = setInterval(() => { if (launched < MAX) launch(); else clearInterval(timer); }, 8000);
+    launch();
+    // au bout de 45 s sans réponse : on laisse l'inscription en attente pour la prochaine visite
+    setTimeout(() => finish(false), 45000);
+  }
+
+  // Inscriptions restées en attente lors d'une visite précédente
+  function flushOutbox() {
+    const list = outboxRead();
+    outboxWrite(list); // nettoie les entrées trop anciennes
+    list.forEach(deliver);
+  }
+
   let isBackdropClick = false;
   let isSubmitted = false;
   let currentMode = 'ig';
@@ -551,7 +624,7 @@
         date: new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })
       };
 
-      if (SHEET_API_URL) sendSignup(JSON.stringify(payload), 1);
+      if (SHEET_API_URL) sendSignupNow(JSON.stringify(payload));
 
       setTimeout(() => {
         isSubmitted = true;
@@ -583,23 +656,9 @@
       }, 600);
     }
 
-    // Envoi de l'inscription au Google Sheet.
-    // Le script Google reste parfois sans réponse : sans réponse au bout de 10 s,
-    // on renvoie (3 essais max). Un éventuel doublon est ignoré dans l'admin.
-    // keepalive : l'envoi continue même si le visiteur quitte la page aussitôt.
-    function sendSignup(body, attempt) {
-      let settled = false;
-      const retry = setTimeout(() => {
-        if (!settled && attempt < 3) sendSignup(body, attempt + 1);
-      }, 10000);
-      fetch(SHEET_API_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body })
-        .then(() => { settled = true; clearTimeout(retry); })
-        .catch(e => {
-          settled = true;
-          clearTimeout(retry);
-          console.error('[PreSave API Error]', e);
-          if (attempt < 3) setTimeout(() => sendSignup(body, attempt + 1), 2000);
-        });
+    // Envoi de l'inscription au Google Sheet (voir sendSignup / outbox plus haut)
+    function sendSignupNow(body) {
+      deliver(outboxAdd(body));
     }
 
     // Fermeture
@@ -673,6 +732,9 @@
 
     window.closeModal = closeModal;
     window.closePreSaveModal = closeModal;
+
+    // Renvoie les inscriptions restées sans réponse lors d'une visite précédente
+    setTimeout(flushOutbox, 2000);
   }
 
   // Initialisation dès que le DOM est prêt

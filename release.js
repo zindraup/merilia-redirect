@@ -300,7 +300,7 @@
       state = 'done';
       setArmed(true);
       item.classList.add('is-complete');
-      M.openPlatform(rel, key, item);
+      M.openPlatform(rel, key, item, { swipe: true });
       tween(maxX(), dur, easeOutCubic);
       setTimeout(resetAfterOpen, 1400);
     };

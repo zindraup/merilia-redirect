@@ -110,7 +110,7 @@
    * - Spotify sur iOS : navigation directe vers open.spotify.com (ouvre l'app)
    * - sinon : petit retour visuel puis window.open dans un nouvel onglet
    */
-  function openPlatform(rel, key, el) {
+  function openPlatform(rel, key, el, opts) {
     const url = linkFor(rel, key);
     if (!url) return;
     if (el) {
@@ -122,6 +122,17 @@
 
     if (key === 'spotify' && isIOS) {
       window.location.href = url;
+      reset();
+      return;
+    }
+
+    // Fin d'un glissement (curseur mobile) : Safari iOS ne compte pas un glissé
+    // comme un « tap » et bloque le nouvel onglet → on ouvre tout de suite et,
+    // si c'est bloqué, on ouvre la plateforme dans l'onglet actuel.
+    if (opts && opts.swipe) {
+      let w = null;
+      try { w = window.open(url, '_blank'); } catch (_) {}
+      if (!w) window.location.href = url;
       reset();
       return;
     }

@@ -142,6 +142,29 @@
       .replace(/'/g, '&#39;');
   }
 
+  // ─── Pochettes ───────────────────────────────────────────────
+  // cover_x.jpg?v=… (1400 px, pour les partages) → cover_x_sm.jpg?v=… (640 px, pour l'affichage).
+  // Les miniatures sont créées par l'admin à l'envoi d'une pochette.
+  function thumb(rel) {
+    const src = (rel && rel.cover) || '';
+    return src.replace(/(\.[a-z0-9]+)(\?|$)/i, '_sm$1$2');
+  }
+
+  // Attributs d'une <img> de pochette : miniature, et retour automatique à
+  // l'image d'origine si la miniature n'existe pas (ancien titre, envoi en cours…)
+  function coverAttrs(rel) {
+    return `src="${esc(thumb(rel))}" data-full="${esc((rel && rel.cover) || '')}" ` +
+      `onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0){this.src=this.dataset.full}"`;
+  }
+
+  // Même chose pour une <img> déjà présente dans la page
+  function setCover(img, rel) {
+    if (!img) return;
+    img.dataset.full = rel.cover || '';
+    img.onerror = () => { if (img.dataset.full && img.src.indexOf(img.dataset.full) < 0) img.src = img.dataset.full; };
+    img.src = thumb(rel);
+  }
+
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
@@ -180,6 +203,9 @@
     openPlatform,
     bindPlatform,
     esc,
-    copyText
+    copyText,
+    thumb,
+    coverAttrs,
+    setCover
   };
 })();

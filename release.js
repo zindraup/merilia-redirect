@@ -34,7 +34,7 @@
   function heroHtml(rel, released) {
     const cover = `
       <div class="cover-circle">
-        <img src="${esc(rel.cover)}" alt="${esc(M.artist)} - ${esc(rel.title)}" id="cover-img">
+        <img ${M.coverAttrs(rel)} alt="${esc(M.artist)} - ${esc(rel.title)}" id="cover-img">
       </div>
       <h1 class="artist-name" id="artist-name">${esc(M.artist)}</h1>
       <p class="track-title" id="track-title">${esc(rel.title)}</p>`;
@@ -94,7 +94,7 @@
       <a href="${esc(M.pageUrl(other))}" class="promo-card" aria-label="Découvrir ${esc(other.title)}">
         <div class="promo-header">
           <div class="promo-cover-thumb">
-            <img src="${esc(other.cover)}" alt="${esc(M.artist)} - ${esc(other.title)}">
+            <img ${M.coverAttrs(other)} alt="${esc(M.artist)} - ${esc(other.title)}">
           </div>
           <div class="promo-info">
             <span class="promo-tag">${upcoming ? 'BIENTÔT DISPONIBLE' : 'NOUVEAU SINGLE'}</span>
@@ -126,7 +126,7 @@
       <section class="previous-release-card" aria-label="Écouter le titre ${esc(other.title)}">
         <a href="${esc(M.pageUrl(other))}" class="prev-header-link" title="Ouvrir la page du titre ${esc(other.title)}">
           <div class="prev-cover-thumb">
-            <img src="${esc(other.cover)}" alt="${esc(M.artist)} - ${esc(other.title)}">
+            <img ${M.coverAttrs(other)} alt="${esc(M.artist)} - ${esc(other.title)}">
           </div>
           <div class="prev-info">
             <span class="prev-tag">SINGLE</span>

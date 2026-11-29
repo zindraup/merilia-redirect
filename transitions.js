@@ -9,7 +9,8 @@
     releases.slice(0, 4).forEach(function (r) {
       if (!r.cover) return;
       const img = new Image();
-      img.src = r.cover;
+      // miniature affichée sur le site (la pochette d'origine sert aux partages)
+      img.src = String(r.cover).replace(/(\.[a-z0-9]+)(\?|$)/i, '_sm$1$2');
     });
   });
 

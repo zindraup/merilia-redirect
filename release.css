@@ -1377,9 +1377,26 @@ body {
   }
 }
 
-/* Cartes « aussi disponible » à la suite : un espace entre elles */
-.previous-release-card + .previous-release-card {
-  margin-top: 16px;
+/* Cadres d'une même section : en colonne sur téléphone,
+   côte à côte et symétriques sur ordinateur (largeur calculée par release.js) */
+.card-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card-row.is-wide {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  flex-shrink: 0;
+}
+
+.card-row.is-wide > * {
+  flex: 0 0 432px;
+  width: 432px;
 }
 
 /* Bouton fermer de la fenêtre TikTok : 40 px */

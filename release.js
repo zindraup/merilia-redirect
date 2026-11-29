@@ -163,7 +163,8 @@
     // 1. Le titre le plus récent du site (si ce n'est pas celui-ci) → carte promo en haut
     const newest = myIndex > 0 ? all[0] : null;
     if (newest) {
-      html += divider(M.isReleased(newest) ? 'DERNIÈRE SORTIE' : 'À VENIR') + promoCardHtml(newest);
+      html += divider(M.isReleased(newest) ? 'DERNIÈRE SORTIE' : 'À VENIR')
+        + `<div class="card-row">${promoCardHtml(newest)}</div>`;
     }
 
     // 2. Les autres titres déjà sortis → cartes avec liens d'écoute directs
@@ -173,7 +174,7 @@
 
     // Un seul titre de section pour tous les autres titres sortis
     if (previous.length) html += divider(released ? 'AUSSI DISPONIBLE' : `EN ATTENDANT ${rel.title.toUpperCase()}`);
-    previous.forEach(r => { html += previousCardHtml(r); });
+    if (previous.length) html += `<div class="card-row">${previous.map(previousCardHtml).join('')}</div>`;
 
     return html;
   }
@@ -544,6 +545,7 @@
     document.title = `${M.artist} - ${rel.title} | ${released ? 'Écouter maintenant' : 'Pre-Save Single'}`;
     root.classList.toggle('is-upcoming', !released);
     root.innerHTML = heroHtml(rel, released) + othersHtml(rel, released) + footerHtml();
+    balanceCardRows();
 
     bindPlatformList(rel);
     bindMorePlatforms();
@@ -555,6 +557,30 @@
     setTimeout(updateActionVisibility, 200);
   }
 
-  window.addEventListener('resize', updateActionVisibility);
+  /**
+   * Ordinateur : les cadres d'une même section s'alignent côte à côte,
+   * toujours symétriques — le moins de rangées possible, réparties à égalité
+   * (jamais 3 + 1 : plutôt 2 + 2 ; une rangée incomplète reste centrée).
+   * Téléphone : une colonne, comme avant.
+   */
+  const CARD_W = 432, CARD_GAP = 16;
+  function balanceCardRows() {
+    const room = document.documentElement.clientWidth - 48;
+    root.querySelectorAll('.card-row').forEach(row => {
+      const n = row.children.length;
+      const fit = Math.floor((room + CARD_GAP) / (CARD_W + CARD_GAP));
+      if (window.innerWidth <= 600 || n < 2 || fit < 2) {
+        row.classList.remove('is-wide');
+        row.style.width = '';
+        return;
+      }
+      const rows = Math.ceil(n / fit);
+      const cols = Math.ceil(n / rows);
+      row.classList.add('is-wide');
+      row.style.width = `${cols * CARD_W + (cols - 1) * CARD_GAP}px`;
+    });
+  }
+
+  window.addEventListener('resize', () => { balanceCardRows(); updateActionVisibility(); });
   render();
 })();

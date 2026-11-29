@@ -1,32 +1,40 @@
 /* ===================================================
-   MERILIA — FLUID PAGE TRANSITIONS
-   NOTE: On utilise UNIQUEMENT opacity (pas transform) sur body
-   car transform crée un "containing block" qui casse position:fixed.
+   MERILIA — TRANSITIONS ENTRE LES PAGES
+   Le fond (lueur + grain) ne bouge JAMAIS : il est identique sur toutes les
+   pages et s'affiche dès la première image de la page suivante. Seul le
+   contenu (<main>) apparaît / disparaît en fondu.
+   NOTE : on n'anime que l'opacité de <main>, jamais <body> (le fondu de
+   <body> emportait le fond avec lui → écran noir entre deux pages).
    =================================================== */
 
+/* Changement de page natif (Chrome, Edge, Safari) : bascule instantanée,
+   sans fondu enchaîné de toute la page — le fond reste parfaitement fixe. */
 @view-transition {
   navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
 }
 
 html {
   background-color: #060608 !important;
 }
 
-/* Page entrance & exit — fade only, NO transform on body */
-body {
-  opacity: 0;
-  transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity;
-}
-
-body.page-loaded {
-  opacity: 1;
-}
-
+/* Sortie : seul le contenu s'efface (le fond reste affiché) */
 body.page-leaving {
-  opacity: 0 !important;
   pointer-events: none;
-  transition: opacity 0.22s cubic-bezier(0.4, 0, 1, 1) !important;
+}
+body.page-leaving > main {
+  animation: mainLeave 0.22s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+}
+@keyframes mainLeave {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.page-leaving > main { animation-duration: 0.01s !important; }
 }
 
 /* Smoother background blur blending */

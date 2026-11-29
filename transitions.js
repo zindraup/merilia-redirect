@@ -14,7 +14,7 @@
     });
   });
 
-  // 2. Affichage fluide de la page (Entrée)
+  // 2. Entrée : le contenu apparaît avec son animation (le fond est déjà là)
   function showPage() {
     requestAnimationFrame(() => {
       document.body.classList.remove('page-leaving');
@@ -28,20 +28,33 @@
     showPage();
   }
 
-  // Support du retour arrière / historique du navigateur (bfcache)
-  window.addEventListener('pageshow', showPage);
+  // Retour arrière / historique du navigateur (page gardée en mémoire)
+  window.addEventListener('pageshow', (e) => { if (e.persisted) showPage(); });
 
-  // 3. Transition fluide vers la page suivante (Sortie)
+  // 3. Sortie : le contenu s'efface, puis on change de page (durée = transitions.css)
+  const LEAVE_MS = 220;
+  let leaving = false;
+  function go(href) {
+    if (leaving) return;
+    leaving = true;
+    document.body.classList.remove('page-loaded');
+    document.body.classList.add('page-leaving');
+    setTimeout(() => { leaving = false; window.location.href = href; }, LEAVE_MS);
+  }
+  window.meriliaGo = go; // utilisé par les pages pour leurs navigations en JS
+
   document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const link = e.target.closest('a[href]');
     if (!link) return;
 
     const href = link.getAttribute('href');
     if (!href) return;
 
-    // Ignorer les liens externes, les ancres et les nouveaux onglets
+    // Ignorer les liens externes, les ancres, les téléchargements et les nouveaux onglets
     if (
       link.target === '_blank' ||
+      link.hasAttribute('download') ||
       href.startsWith('http://') ||
       href.startsWith('https://') ||
       href.startsWith('#') ||
@@ -52,13 +65,7 @@
       return;
     }
 
-    // Déclencher le fondu de sortie avant de charger la page
     e.preventDefault();
-    document.body.classList.remove('page-loaded');
-    document.body.classList.add('page-leaving');
-
-    setTimeout(function () {
-      window.location.href = href;
-    }, 220);
+    go(href);
   });
 })();

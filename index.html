@@ -204,14 +204,14 @@
   <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Moteur de transition fluide de pages -->
-  <link rel="stylesheet" href="transitions.css?v=20261130c">
+  <link rel="stylesheet" href="transitions.css?v=20261201d">
   <noscript><style>body { opacity: 1 !important; }</style></noscript>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="cover_subtil_sm.jpg">
 
   <link rel="stylesheet" href="home.css?v=20261201c">
   <!-- Lueur du fond, grain et ombres tramées : communs à toutes les pages -->
-  <link rel="stylesheet" href="ambient.css?v=20261130c">
+  <link rel="stylesheet" href="ambient.css?v=20261201a">
 </head>
 
 <body>
@@ -220,7 +220,7 @@
     <div class="bg-blur-orb" id="ambient-orb"></div>
   </div>
   <div class="bg-noise" aria-hidden="true"></div>
-  <script src="ambient.js?v=20261130f"></script>
+  <script src="ambient.js?v=20261201b"></script>
 
 
 
@@ -337,7 +337,7 @@
 
   <script src="config.js?v=20261130c"></script>
   <script src="site.js?v=20261130c"></script>
-  <script src="transitions.js?v=20261130c"></script>
+  <script src="transitions.js?v=20261201c"></script>
   <script src="modal.js?v=20261130j"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -413,7 +413,7 @@
         } else if (M.availablePlatforms(featured).length) {
           openListenModal(featured);
         } else {
-          window.location.href = M.pageUrl(featured);
+          (window.meriliaGo || (u => { window.location.href = u; }))(M.pageUrl(featured));
         }
       };
 
@@ -421,9 +421,7 @@
       // avec le même fondu de sortie que les liens du site (transitions.js)
       const goToFeaturedPage = (e) => {
         e.preventDefault();
-        document.body.classList.remove('page-loaded');
-        document.body.classList.add('page-leaving');
-        setTimeout(() => { window.location.href = M.pageUrl(featured); }, 220);
+        (window.meriliaGo || (u => { window.location.href = u; }))(M.pageUrl(featured));
       };
       const triggerFrame = released ? triggerFeatured : goToFeaturedPage;
       if (!released) heroArtFrame.setAttribute('aria-label', `Voir la page de ${featured.title} et son compte à rebours`);
@@ -507,7 +505,7 @@
           } else if (M.availablePlatforms(rel).length) {
             openListenModal(rel);
           } else {
-            window.location.href = M.pageUrl(rel);
+            (window.meriliaGo || (u => { window.location.href = u; }))(M.pageUrl(rel));
           }
         };
 

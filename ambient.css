@@ -98,8 +98,18 @@
   87.5%  { transform: translate(-9px, -50px); }
 }
 
+/* Texture calée sur les pixels de l'écran, dessinée par ambient.js dans un <canvas> :
+   elle remplace la texture CSS ci-dessus dès qu'elle est prête (même image, sans trou). */
+.bg-noise .grain-canvas {
+  position: absolute;
+  animation: grainShiftPx 0.6s steps(1) infinite;
+  will-change: transform;
+}
+.bg-noise.has-tile::before { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .bg-noise::before { animation: none; }
+  .bg-noise::before,
+  .bg-noise .grain-canvas { animation: none; }
 }
 
 /* ── Ombres tramées (anti-banding) ─────────────────────

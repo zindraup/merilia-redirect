@@ -109,11 +109,7 @@
       const noise = document.querySelector('.bg-noise');
       if (!noise) return;
       const MS = 4, mw = Math.ceil(w / dpr / MS), mh = Math.ceil(h / dpr / MS);
-      const mc = document.createElement('canvas');
-      mc.width = mw; mc.height = mh;
-      const mctx = mc.getContext('2d');
-      const mimg = mctx.createImageData(mw, mh);
-      const md = mimg.data;
+      const md = new Uint8ClampedArray(mw * mh * 4); // masque en mémoire, pour les fonds « en temps réel »
       const mcx = cx / dpr / MS, mcy = cy / dpr / MS, minv = 1 / Math.pow(sigma / dpr / MS, 2);
       for (let y = 0, j = 0; y < mh; y++) {
         for (let x = 0; x < mw; x++, j += 4) {
@@ -121,8 +117,16 @@
           md[j + 3] = (GRAIN_EDGE + (1 - GRAIN_EDGE) * v) * 255 + Math.random() - 0.5;
         }
       }
-      mctx.putImageData(mimg, 0, 0);
-      noise.style.setProperty('--grain-mask', `url(${mc.toDataURL('image/png')})`);
+      // Masque appliqué en dégradé CSS (et non en image) : il est prêt dès la première
+      // image de la page — une image se décode en différé, et pendant ce temps le
+      // grain disparaissait puis réapparaissait (petit flash à chaque changement de page).
+      const sc = sigma / dpr, gx = cx / dpr, gy = cy / dpr;
+      const stops = [];
+      for (let k = 0; k <= 3.001; k += 0.2) {
+        const a = GRAIN_EDGE + (1 - GRAIN_EDGE) * Math.exp(-k * k);
+        stops.push(`rgba(0,0,0,${a.toFixed(4)}) ${(k * sc).toFixed(1)}px`);
+      }
+      noise.style.setProperty('--grain-mask', `radial-gradient(circle at ${gx.toFixed(1)}px ${gy.toFixed(1)}px, ${stops.join(', ')})`);
       noise.classList.add('has-mask');
       Object.assign(bgState, { mask: md, mw, mh, ms: MS });
       updateLiveFills();
@@ -317,33 +321,52 @@
     if (!noise || !window.Image) return;
     const dpr = window.devicePixelRatio || 1;
     const tile = Math.max(256, Math.round(Math.max(window.innerHeight, 400) / 2 * dpr)); // px réels
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tile}" height="${tile}" viewBox="0 0 256 256">`
-      + `<filter id="n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="4" stitchTiles="stitch"/></filter>`
-      + `<rect width="256" height="256" filter="url(#n)"/></svg>`;
+    // Même image que la texture CSS (ambient.css) : d'une page à l'autre elle est déjà
+    // en mémoire, donc la texture définitive est dessinée AVANT le premier affichage.
+    const cssTex = getComputedStyle(noise, '::before').backgroundImage;
+    const m = /^url\(["']?(.*?)["']?\)$/.exec(cssTex || '');
+    if (!m) return;
+    const snap = v => Math.round(v * dpr) / dpr;
+    const steps = [[0, 0], [-23, 31], [41, -17], [-48, -36], [19, 47], [-31, 11], [52, 27], [-9, -50]];
+    const style = document.createElement('style');
+    style.textContent = `@keyframes grainShiftPx {${steps.map(([x, y], i) =>
+      `${i * 12.5}%{transform:translate3d(${snap(x)}px,${snap(y)}px,0)}`).join('')}}`;
+    document.head.appendChild(style);
+
+    // La texture est posée dans un <canvas> (dessin immédiat, aucune image à décoder)
+    // et on ne masque l'ancienne texture CSS que dans la même image : jamais de trou.
+    const grain = document.createElement('canvas');
+    grain.className = 'grain-canvas';
+    grain.setAttribute('aria-hidden', 'true');
+    let tileCanvas = null;
+    const paint = () => {
+      if (!tileCanvas) return;
+      const pad = snap(60);
+      const W = Math.round((window.innerWidth + 2 * pad) * dpr), H = Math.round((window.innerHeight + 2 * pad) * dpr);
+      if (grain.width !== W || grain.height !== H) { grain.width = W; grain.height = H; }
+      Object.assign(grain.style, { left: `-${pad}px`, top: `-${pad}px`, width: `${W / dpr}px`, height: `${H / dpr}px` });
+      const g = grain.getContext('2d');
+      g.fillStyle = g.createPattern(tileCanvas, 'repeat');
+      g.fillRect(0, 0, W, H);
+      if (!grain.parentNode) noise.appendChild(grain);
+      noise.classList.add('has-tile');
+    };
+    let rt = 0;
+    window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(paint, 150); });
+
     const img = new Image();
-    img.onload = () => {
+    const build = (now) => {
       try {
         const c = document.createElement('canvas');
         c.width = c.height = tile;
         c.getContext('2d').drawImage(img, 0, 0, tile, tile);
-        const apply = url => {
-          const snap = v => `${Math.round(v * dpr) / dpr}px`;
-          const steps = [[0, 0], [-23, 31], [41, -17], [-48, -36], [19, 47], [-31, 11], [52, 27], [-9, -50]];
-          const css = `@keyframes grainShiftPx {${steps.map(([x, y], i) =>
-            `${i * 12.5}%{transform:translate3d(${snap(x)},${snap(y)},0)}`).join('')}}`
-            + `.bg-noise.has-tile::before{inset:-${snap(60)};`
-            + `background-image:url(${url});background-size:${tile / dpr}px ${tile / dpr}px;`
-            + `animation-name:grainShiftPx}`;
-          const style = document.createElement('style');
-          style.textContent = css;
-          document.head.appendChild(style);
-          noise.classList.add('has-tile');
-        };
-        if (c.toBlob) c.toBlob(b => b && apply(URL.createObjectURL(b)), 'image/png');
-        else apply(c.toDataURL('image/png'));
+        tileCanvas = c;
+        if (now) paint(); else requestAnimationFrame(paint);
       } catch (_) { /* canvas indisponible : on garde la texture CSS */ }
     };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    img.src = m[1];
+    if (img.complete && img.naturalWidth) build(true);  // déjà en mémoire : tout de suite
+    else img.onload = () => build(false);               // 1re visite : dès qu'elle est prête
   }
 
   function scanAuras(root) {

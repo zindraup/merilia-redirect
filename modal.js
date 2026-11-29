@@ -445,8 +445,19 @@
       // keepalive : l'envoi continue même si le visiteur quitte la page aussitôt
       fetch(SHEET_API_URL, { method: 'POST', body: item.body, keepalive: true })
         .then(res => {
-          if (res.ok) finish(true);
-          else throw new Error('HTTP ' + res.status);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(text => {
+          // Le script répond {"status":"ok"} une fois la ligne écrite dans le Sheet
+          let data = null;
+          try { data = JSON.parse(text); } catch (e) { /* réponse inattendue */ }
+          if (data && data.status === 'ok') finish(true);
+          else if (data && data.status === 'error') {
+            // erreur côté script : on garde l'inscription pour la prochaine visite
+            console.warn('[PreSave] le script a refusé l\'inscription', data.message);
+            finish(false);
+          } else finish(true); // réponse illisible mais arrivée : on ne renvoie pas
         })
         .catch((e) => {
           if (done) return;
@@ -615,10 +626,8 @@
 
       const payload = {
         contact: value,
-        // Provisoire : le script Google ne connaît que « sms » (sinon il note « Instagram »).
-        // TikTok est donc envoyé en « sms » ; l'admin reconnaît un pseudo (et non un numéro)
-        // dans une ligne SMS comme un inscrit TikTok.
-        method: currentMode === 'tt' ? 'sms' : currentMode,
+        // « ig » → INSTAGRAM, « tiktok » → TIKTOK dans la colonne Méthode du Sheet
+        method: currentMode === 'tt' ? 'tiktok' : currentMode,
         track: rel.title || '',
         sheet: sheetName,
         date: new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })

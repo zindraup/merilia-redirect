@@ -1626,7 +1626,8 @@
           if (!contact) return;
           // TikTok, reconnu par :
           // - la méthode « tiktok » (si le script Google l'enregistre un jour) ;
-          // - provisoirement, la méthode « SMS » avec un pseudo au lieu d'un numéro
+          // - la méthode « SMS » avec un pseudo au lieu d'un numéro (inscriptions faites
+          //   avant la mise à jour du script Google, qui notait TikTok en SMS)
           //   (le site envoie TikTok en « sms », seule méthode que le script connaît) ;
           // - l'ancien préfixe « tiktok:pseudo » des premières inscriptions.
           const ttPrefix = /^tiktok\s*:\s*@?/i;

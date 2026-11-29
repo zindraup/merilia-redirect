@@ -1220,38 +1220,9 @@ body {
 
 /* ===================================================
    REFONTE UI (branche refonte-ui)
-   Même hiérarchie que la home (logotype + grand titre du morceau),
-   tailles de texte ≥ 11 px, zones tactiles ≥ 44 px, plateformes secondaires
+   Tailles de texte ≥ 11 px, zones tactiles ≥ 44 px, plateformes secondaires
    repliées, libellé « GLISSER » lisible.
    =================================================== */
-
-/* Logotype MERILIA, comme sur la home */
-.artist-name {
-  font-size: clamp(20px, 5.4vw, 26px);
-  letter-spacing: 0.42em;
-  margin-right: -0.42em;
-  margin-bottom: 12px;
-  filter: none;
-}
-
-/* Titre du morceau : même style que sur la home (majuscules, chrome) */
-.track-title {
-  font-size: clamp(30px, 8.5vw, 44px);
-  font-weight: 900;
-  font-style: normal;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  line-height: 1.05;
-  opacity: 1;
-  color: #fff;
-  background: linear-gradient(135deg, #888 0%, var(--silver-bright) 35%, #fff 50%, var(--silver-bright) 65%, #888 100%);
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: fadeIn .8s .3s both, chromeShift 8s ease-in-out infinite;
-  margin-bottom: 30px;
-}
 
 /* Tailles de texte minimales */
 .release-badge,

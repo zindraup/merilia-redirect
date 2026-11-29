@@ -1035,9 +1035,9 @@ body {
 
 /* ===================================================
    REFONTE UI (branche refonte-ui)
-   Logotype, haut de page en 2 colonnes sur ordinateur, tailles de texte
-   minimales, zones tactiles ≥ 44 px, discographie en carrousel sur mobile,
-   focus clavier visible.
+   Logotype, date de sortie et mini compte à rebours, tailles de texte
+   minimales, zones tactiles ≥ 44 px, focus clavier visible.
+   (Discographie et haut de page gardent leur disposition d'origine.)
    =================================================== */
 
 /* ── Logotype ────────────────────────────────────── */
@@ -1060,15 +1060,6 @@ body {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: chromeShift 8s ease-in-out infinite;
-}
-
-.brand-tagline {
-  margin-top: 10px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--t3);
 }
 
 /* ── Haut de page ────────────────────────────────── */
@@ -1131,47 +1122,6 @@ body {
   font-size: 13px;
 }
 
-/* Ordinateur : pochette à gauche, infos à droite */
-@media (min-width: 900px) {
-  .home-brand {
-    margin-top: 44px;
-  }
-
-  .hero-section {
-    max-width: 920px;
-    margin: 40px auto 56px;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 64px;
-    text-align: left;
-  }
-
-  .hero-section .hero-artwork-frame {
-    width: 320px;
-    height: 320px;
-    margin-bottom: 0;
-  }
-
-  .hero-info {
-    align-items: flex-start;
-  }
-
-  .hero-track-title {
-    font-size: clamp(44px, 5vw, 64px);
-    margin-bottom: 8px;
-  }
-
-  .hero-meta-sub {
-    font-size: 15px;
-    margin-bottom: 18px;
-  }
-
-  .hero-quick-platforms {
-    justify-content: flex-start;
-  }
-}
-
 /* ── Séparateurs de section ──────────────────────── */
 .section-divider .divider-title {
   font-size: 11px;
@@ -1213,62 +1163,6 @@ body {
 .card-action-page-link svg {
   width: 15px;
   height: 15px;
-}
-
-/* Ordinateur : vraie grille, jusqu'à 4 titres par ligne */
-@media (min-width: 601px) {
-  .discography-section {
-    max-width: 940px;
-  }
-
-  .section-divider {
-    max-width: 940px;
-  }
-
-  .releases-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    max-width: 940px;
-    margin: 0 auto;
-  }
-
-  .release-card {
-    width: auto;
-  }
-}
-
-/* Téléphone : carrousel horizontal (plus de carte orpheline au milieu) */
-@media (max-width: 600px) {
-  .discography-section {
-    width: calc(100% + 40px);
-    margin: 0 -20px;
-  }
-
-  .releases-grid {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding: 0 20px;
-    padding: 16px 20px 36px;
-    gap: 14px;
-    scrollbar-width: none;
-  }
-
-  .releases-grid::-webkit-scrollbar {
-    display: none;
-  }
-
-  .release-card {
-    flex: 0 0 62%;
-    width: auto;
-    scroll-snap-align: start;
-  }
-
-  .release-card-year {
-    font-size: 12px;
-  }
 }
 
 /* ── Biographie : texte aligné à gauche, plus facile à lire ── */

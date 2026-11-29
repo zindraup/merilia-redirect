@@ -423,10 +423,23 @@
       const available = item.clientWidth - iconW;
       item.classList.toggle('hide-action', available < nameEl.scrollWidth + actionEl.scrollWidth + 28 + 16 + 8);
     });
+    // Petits boutons des autres titres : c'est « ÉCOUTER » qui disparaît quand la
+    // place manque, jamais le nom de la plateforme
     root.querySelectorAll('.platform-pill').forEach(pill => {
-      pill.classList.toggle('hide-action', pill.clientWidth < 135);
+      const icon = pill.querySelector('.platform-pill-icon');
+      const name = pill.querySelector('.platform-pill-name');
+      const action = pill.querySelector('.platform-pill-action');
+      if (!name || !action) return;
+      pill.classList.remove('hide-action'); // mesure avec « ÉCOUTER » affiché
+      const cs = getComputedStyle(pill);
+      const gap = parseFloat(cs.columnGap || cs.gap) || 0;
+      const needed = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) +
+        (icon ? icon.offsetWidth + gap : 0) + name.scrollWidth + gap + action.scrollWidth + 2;
+      pill.classList.toggle('hide-action', pill.clientWidth < needed);
     });
   }
+  // la police peut finir de charger après le premier calcul
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateActionVisibility());
 
   function startCountdown(rel) {
     const target = M.releaseTime(rel);

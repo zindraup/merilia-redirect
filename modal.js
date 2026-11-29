@@ -357,56 +357,299 @@
       outline-offset: 3px;
     }
 
-    /* Après l'inscription : suivre MERILIA */
-    .follow-prompt {
-      margin-top: 22px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    /* Après l'inscription : écouter le dernier titre sorti */
+    .listen-card {
+      margin-top: 24px;
+      text-align: left;
     }
 
-    .follow-prompt[hidden] {
+    .listen-card[hidden] {
       display: none;
     }
 
-    .follow-prompt p {
-      font-size: 13px !important;
-      color: var(--t2, rgba(240, 240, 248, 0.75)) !important;
-      margin-bottom: 12px !important;
-    }
-
-    .follow-links {
+    .listen-kicker {
       display: flex;
-      gap: 10px;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 14px !important;
+      font-size: 11px !important;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--t3, rgba(220, 220, 230, 0.62)) !important;
+      white-space: nowrap;
+      animation: listenUp .6s .25s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    .follow-link {
+    .listen-kicker::before,
+    .listen-kicker::after {
+      content: "";
       flex: 1;
-      min-height: 46px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+    }
+
+    .listen-box {
+      position: relative;
+      border-radius: 20px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      animation: listenUp .7s .35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .listen-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-right: 34px;
+      text-decoration: none;
+      color: inherit;
+      border-radius: 14px;
+    }
+
+    /* Pochette + vinyle qui sort de derrière et tourne */
+    .listen-art {
+      position: relative;
+      flex-shrink: 0;
+      width: 112px;
+      height: 76px;
+    }
+
+    .listen-cover {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      width: 76px;
+      height: 76px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #111;
+      box-shadow: 6px 0 16px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      transition: transform .35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .listen-vinyl {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      z-index: 1;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, #0b0b0d 0 1.4px, #17171b 1.6px 2.8px);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 6px 16px rgba(0, 0, 0, 0.5);
+      animation: vinylOut .9s .65s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    }
+
+    /* reflet qui tourne sur les sillons */
+    .listen-vinyl::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 30deg, transparent 0 18%, rgba(255, 255, 255, 0.1) 25%, transparent 32% 68%, rgba(255, 255, 255, 0.07) 75%, transparent 82%);
+      animation: vinylSpin 2.4s linear infinite;
+    }
+
+    .listen-vinyl img {
+      position: absolute;
+      left: 30%;
+      top: 30%;
+      width: 40%;
+      height: 40%;
+      border-radius: 50%;
+      object-fit: cover;
+      animation: vinylSpin 2.4s linear infinite;
+    }
+
+    .listen-vinyl i {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      margin: -2.5px 0 0 -2.5px;
+      border-radius: 50%;
+      background: #060608;
+    }
+
+    @keyframes vinylOut {
+      from { transform: translateX(0); }
+      to { transform: translateX(38px); }
+    }
+
+    @keyframes vinylSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .listen-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .listen-tag {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border-radius: 50px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #fff;
-      font-size: 12px;
+      gap: 7px;
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      text-decoration: none;
-      transition: background-color .25s ease, border-color .25s ease;
+      color: var(--t3, rgba(220, 220, 230, 0.62));
     }
 
-    .follow-link svg {
-      width: 16px;
-      height: 16px;
+    /* petit égaliseur qui danse */
+    .listen-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 10px;
+    }
+
+    .listen-eq i {
+      width: 2px;
+      height: 100%;
+      border-radius: 1px;
+      background: #fff;
+      transform-origin: bottom;
+      animation: eqBar 1s ease-in-out infinite;
+    }
+
+    .listen-eq i:nth-child(2) { animation-delay: -.35s; animation-duration: .8s; }
+    .listen-eq i:nth-child(3) { animation-delay: -.6s; animation-duration: 1.15s; }
+    .listen-eq i:nth-child(4) { animation-delay: -.15s; animation-duration: .9s; }
+
+    @keyframes eqBar {
+      0%, 100% { transform: scaleY(.3); }
+      50% { transform: scaleY(1); }
+    }
+
+    .listen-title {
+      text-transform: uppercase;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .listen-artist {
+      font-size: 12px;
+      color: var(--t2, rgba(240, 240, 248, 0.75));
+    }
+
+    .listen-page {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--t2, rgba(240, 240, 248, 0.75));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: color .25s ease, border-color .25s ease, background-color .25s ease;
+    }
+
+    .listen-page svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .listen-hero:hover .listen-page,
+    .listen-hero:focus-visible .listen-page {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .listen-hero:hover .listen-cover {
+      transform: scale(1.03);
+    }
+
+    /* Boutons des plateformes */
+    .listen-platforms {
+      display: grid;
+      grid-template-columns: repeat(var(--n, 4), 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .listen-btn {
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--t1, #fff);
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      animation: listenUp .55s cubic-bezier(0.16, 1, 0.3, 1) both;
+      transition: background-color .25s ease, border-color .25s ease, transform .25s ease;
+    }
+
+    .listen-btn:nth-child(1) { animation-delay: .55s; }
+    .listen-btn:nth-child(2) { animation-delay: .62s; }
+    .listen-btn:nth-child(3) { animation-delay: .69s; }
+    .listen-btn:nth-child(4) { animation-delay: .76s; }
+
+    .listen-btn svg {
+      width: 20px;
+      height: 20px;
       fill: currentColor;
     }
 
-    .follow-link:hover,
-    .follow-link:focus-visible {
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.3);
+    .listen-btn .lb-icon { display: flex; }
+    .listen-btn[data-platform="spotify"] .lb-icon { color: #1DB954; }
+    .listen-btn[data-platform="youtube"] .lb-icon { color: #FF0000; }
+    .listen-btn[data-platform="deezer"] .lb-icon { color: #EF5464; }
+    .listen-btn[data-platform="apple"] .lb-icon { color: #fff; }
+    .listen-btn[data-platform="apple"] svg { fill: none; stroke: currentColor; stroke-width: 2.2; }
+
+    .listen-btn:hover,
+    .listen-btn:focus-visible {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .listen-btn:active {
+      transform: scale(.96);
+    }
+
+    .listen-btn.success {
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    @keyframes listenUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .listen-vinyl, .listen-vinyl::before, .listen-vinyl img, .listen-eq i,
+      .listen-kicker, .listen-box, .listen-btn {
+        animation: none !important;
+      }
+      .listen-vinyl { transform: translateX(38px); }
     }
 
     /* Téléphone : volet qui monte du bas (comme la fenêtre d'écoute) */
@@ -514,20 +757,15 @@
           <h3>T'es bien inscrit(e) !</h3>
           <p id="success-message">Tu recevras le lien direct vers <strong></strong> en avant-première dès sa sortie. 🔥</p>
 
-          <div class="follow-prompt" id="follow-prompt" hidden>
-            <p>En attendant, suis MERILIA pour ne rien rater :</p>
-            <div class="follow-links" id="follow-links"></div>
-          </div>
+          <div class="listen-card" id="listen-card" hidden></div>
 
           <div id="spotify-prompt" class="spotify-prompt">
             <p style="font-size: 13px; color: var(--t2, #ccc); margin-bottom: 14px;">Veux-tu aussi ajouter <strong class="modal-track-name"></strong> directement sur ton Spotify ?</p>
             <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%;">
               <button class="cta-btn btn-spotify" id="btn-spotify-presave" style="max-width: 100%; width: 100%;">Pre-save sur Spotify</button>
-              <button class="cta-btn btn-later" id="btn-spotify-close">Fermer</button>
             </div>
           </div>
 
-          <button class="cta-btn btn-later" id="btn-success-close" style="margin-top: 16px; display: none; width: 100%; max-width: 100%;">Fermer</button>
         </div>
       </div>
     </div>
@@ -664,8 +902,6 @@
     const successMsg = document.getElementById('success-message');
     const spotifyPrompt = document.getElementById('spotify-prompt');
     const btnSpotifyPresave = document.getElementById('btn-spotify-presave');
-    const btnSpotifyClose = document.getElementById('btn-spotify-close');
-    const btnSuccessClose = document.getElementById('btn-success-close');
 
     // Récupérer le release par défaut (config.js si disponible)
     function resolveRelease(rel) {
@@ -675,7 +911,7 @@
     }
 
     function updateTextsForRelease(rel) {
-      const title = rel.title || '';
+      const title = (rel.title || '').toUpperCase();
       if (currentMode === 'ig') {
         modalDesc.innerHTML = `Laisse ton Instagram pour recevoir le lien de <strong>${title}</strong> dès la sortie.`;
       } else {
@@ -785,6 +1021,7 @@
         modalMainIcon.style.display = 'none';
         modalContent.style.display = 'none';
         modalSuccess.style.display = 'block';
+        renderListenCard(rel);
 
         const userAgent = navigator.userAgent || navigator.vendor || window.opera;
         const isTikTok = /TikTok|ByteLocale/i.test(userAgent) || window.location.search.includes('tiktok');
@@ -805,7 +1042,6 @@
           }, 400);
         } else {
           if (spotifyPrompt) spotifyPrompt.style.display = 'none';
-          if (btnSuccessClose) btnSuccessClose.style.display = 'block';
         }
       }, 600);
     }
@@ -829,26 +1065,44 @@
       if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
     });
 
-    // Boutons « suivre » (liens de config.js)
-    const socials = (typeof CONFIG !== 'undefined' && CONFIG.socials) || {};
-    const FOLLOW_ICONS = {
-      instagram: '<svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 3.6a6.2 6.2 0 100 12.4 6.2 6.2 0 000-12.4zM12 16a4 4 0 110-8 4 4 0 010 8zm6.4-11.8a1.4 1.4 0 100 2.9 1.4 1.4 0 000-2.9z"/></svg>',
-      tiktok: '<svg viewBox="0 0 24 24"><path d="M12.5 0h3.9c.1 1.5.6 3.1 1.8 4.2 1.1 1.1 2.7 1.6 4.2 1.8v4c-1.4 0-2.9-.4-4.2-1-.6-.3-1.1-.6-1.6-.9v8.7c-.1 1.4-.5 2.8-1.4 3.9-1.3 1.9-3.6 3.2-5.9 3.2-1.4.1-2.9-.3-4.1-1-2-1.2-3.4-3.4-3.6-5.7v-1.5c.2-1.9 1.1-3.7 2.6-5 1.7-1.4 4-2.1 6.2-1.7v4.4c-.9-.3-2-.2-2.8.4-.5.4-.9 1-1 1.6-.1.7 0 1.3.3 1.9.4.7 1.2 1.2 2 1.2.9.1 1.8-.2 2.5-.9.6-.6.8-1.5.8-2.3V0z"/></svg>'
-    };
-    const followLinks = document.getElementById('follow-links');
-    const followPrompt = document.getElementById('follow-prompt');
-    if (followLinks && followPrompt) {
-      [['instagram', 'Instagram'], ['tiktok', 'TikTok']].forEach(([k, label]) => {
-        if (!socials[k]) return;
-        const a = document.createElement('a');
-        a.className = 'follow-link';
-        a.href = socials[k];
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.innerHTML = FOLLOW_ICONS[k] + '<span>' + label + '</span>';
-        followLinks.appendChild(a);
-      });
-      followPrompt.hidden = !followLinks.children.length;
+    // Carte « écouter le dernier titre sorti » (affichée après l'inscription)
+    const listenCard = document.getElementById('listen-card');
+    function renderListenCard(presaved) {
+      const M = window.MERILIA;
+      if (!listenCard || !M) return;
+      const latest = M.releases().find(r =>
+        (!presaved || r.id !== presaved.id) && M.isReleased(r) && M.availablePlatforms(r).length);
+      if (!latest) { listenCard.hidden = true; listenCard.innerHTML = ''; return; }
+      const esc = M.esc;
+      const keys = ['spotify', 'apple', 'youtube', 'deezer', 'tidal', 'qobuz', 'amazon']
+        .filter(k => M.linkFor(latest, k)).slice(0, 4);
+      const btns = keys.map(k => {
+        const p = M.PLATFORMS.find(x => x.key === k);
+        const icon = k === 'apple' ? M.ICONS.appleNote : M.ICONS[k];
+        return `<a class="listen-btn" data-platform="${k}" href="${esc(M.linkFor(latest, k))}" target="_blank" rel="noopener" aria-label="Écouter ${esc(latest.title)} sur ${esc(p.name)}">
+            <span class="lb-icon">${icon}</span><span>${esc(p.short || p.name)}</span>
+          </a>`;
+      }).join('');
+      const year = M.year(latest);
+      listenCard.innerHTML = `
+        <p class="listen-kicker">En attendant</p>
+        <div class="listen-box">
+          <a class="listen-hero" href="${esc(M.pageUrl(latest))}" aria-label="Ouvrir la page de ${esc(latest.title)}">
+            <div class="listen-art" aria-hidden="true">
+              <div class="listen-vinyl"><img ${M.coverAttrs(latest)} alt=""><i></i></div>
+              <img class="listen-cover" ${M.coverAttrs(latest)} alt="">
+            </div>
+            <div class="listen-info">
+              <span class="listen-tag"><span class="listen-eq"><i></i><i></i><i></i><i></i></span>Dernière sortie</span>
+              <strong class="listen-title">${esc(latest.title)}</strong>
+              <span class="listen-artist">${esc(M.artist)}${year ? ' · ' + year : ''}</span>
+            </div>
+            <span class="listen-page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+          </a>
+          <div class="listen-platforms" style="--n:${keys.length}">${btns}</div>
+        </div>`;
+      listenCard.querySelectorAll('.listen-btn').forEach(a => M.bindPlatform(a, latest, a.dataset.platform));
+      listenCard.hidden = false;
     }
 
     // Téléphone : le volet reste au-dessus du clavier
@@ -862,8 +1116,6 @@
       window.visualViewport.addEventListener('scroll', placeAboveKeyboard);
     }
 
-    if (btnSuccessClose) btnSuccessClose.addEventListener('click', closeModal);
-    if (btnSpotifyClose) btnSpotifyClose.addEventListener('click', closeModal);
 
     modal.addEventListener('mousedown', (e) => {
       if (e.target === modal) isBackdropClick = true;

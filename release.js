@@ -37,7 +37,7 @@
       <div class="cover-circle">
         <img ${M.coverAttrs(rel)} alt="${esc(M.artist)} - ${esc(rel.title)}" id="cover-img">
       </div>
-      <h1 class="artist-name" id="artist-name">${esc(M.artist)}</h1>
+      <div class="artist-brand"><h1 class="artist-name artist-logo" id="artist-name"><span class="sr-only">${esc(M.artist)}</span></h1></div>
       <p class="track-title" id="track-title">${esc(rel.title)}</p>`;
 
     if (!released) {
@@ -503,9 +503,9 @@
     if (!M.isTikTok) return;
     const ttModal = document.getElementById('tt-modal');
     if (!ttModal) return;
-    const full = `${M.artist.toUpperCase()} - ${rel.title}`;
+    const full = `${M.artist.toUpperCase()} - ${rel.title.toUpperCase()}`;
     document.getElementById('tt-modal-heading').textContent = released ? 'Prêt à écouter ' : 'Prêt(e) pour ';
-    document.getElementById('tt-track-name-title').textContent = `'${rel.title}'`;
+    document.getElementById('tt-track-name-title').textContent = `'${rel.title.toUpperCase()}'`;
     document.getElementById('tt-track-display').textContent = full;
 
     if (ttModal.dataset.bound) return;

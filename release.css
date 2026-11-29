@@ -171,18 +171,58 @@ body {
   filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.1));
 }
 
+/* Logo MERILIA 3D (même rendu et même reflet que l'accueil) */
+.artist-brand {
+  /* les pointes du logo débordent en haut et en bas : on compense l'espace */
+  margin-top: calc(-0.075 * clamp(168px, 47.4vw, 275px));
+  margin-bottom: calc(14px - 0.075 * clamp(168px, 47.4vw, 275px));
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.7)) drop-shadow(0 3px 14px rgba(0, 0, 0, 0.85));
+}
+.artist-logo {
+  position: relative;
+  width: clamp(168px, 47.4vw, 275px);
+  aspect-ratio: 1400 / 519;
+  margin: 0 auto;
+  letter-spacing: 0;
+  background: url("logo-merilia-3d.png?v=6") center / contain no-repeat;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: initial;
+  animation: fadeIn .8s .2s both;
+  filter: none;
+}
+.artist-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.32) 0%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0) 68%, rgba(0, 0, 0, 0.32) 100%) 0% 50% / 200% 200%;
+  -webkit-mask: url("logo-merilia-3d.png?v=6") center / contain no-repeat;
+  mask: url("logo-merilia-3d.png?v=6") center / contain no-repeat;
+  animation: chromeShift 8s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .artist-logo::after { animation: none; opacity: 0; }
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
 @keyframes chromeShift {
   0%, 100% { background-position: 0% 50% }
   50% { background-position: 100% 50% }
 }
 
 .track-title {
-  font-size: clamp(20px, 5.5vw, 26px);
-  font-weight: 300;
-  font-style: italic;
-  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  /* proportionné au logo : hauteur des capitales ≈ 40 % de celle de MERILIA */
+  font-size: calc(clamp(168px, 47.4vw, 275px) * 0.085);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em; /* recentre malgré l'espacement après la dernière lettre */
   color: var(--silver);
-  opacity: .85;
+  opacity: .9;
   margin-bottom: 32px;
   animation: fadeIn .8s .3s both;
 }
@@ -569,6 +609,7 @@ body {
 }
 
 .prev-title {
+  text-transform: uppercase;
   font-size: 18px;
   font-weight: 800;
   color: #fff;
@@ -1155,6 +1196,7 @@ body {
 }
 
 .promo-title {
+  text-transform: uppercase;
   font-size: 18px;
   font-weight: 800;
   color: #fff;

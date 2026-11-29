@@ -565,6 +565,7 @@ body {
 }
 
 .release-card-title {
+  text-transform: uppercase;
   font-size: 16px;
   font-weight: 800;
   color: #fff;
@@ -828,6 +829,7 @@ body {
 }
 
 .sheet-title {
+  text-transform: uppercase;
   font-size: 19px;
   font-weight: 800;
   color: #fff;
@@ -1062,6 +1064,48 @@ body {
   animation: chromeShift 8s ease-in-out infinite;
 }
 
+/* Logo MERILIA en chrome 3D (logo-merilia-3d.png, rendu à l'avance : biseau,
+   reflets métal, tranche et ombre — les craquelures restent ajourées).
+   Par-dessus, un reflet très discret passe lentement, limité aux lettres. */
+.brand-logo {
+  position: relative;
+  width: clamp(187px, 52.7vw, 306px);
+  aspect-ratio: 1400 / 519;
+  margin: 0 auto;
+  letter-spacing: 0;
+  -webkit-text-fill-color: initial;
+  background: url("logo-merilia-3d.png?v=6") center / contain no-repeat;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  animation: none;
+}
+
+/* Écart entre le bas des lettres et la pochette. Le bas de l'image (pointes + ombre) occupe
+   7,5 % de sa largeur : on le fait chevaucher l'espace au-dessus de la pochette. */
+.home-brand:has(.brand-logo) {
+  /* logo remonté de 10 px (la pochette ne bouge pas) : 32 px sous les lettres */
+  margin-top: 20px;
+  margin-bottom: calc(8px - clamp(187px, 52.7vw, 306px) * 0.075);
+  /* ombre sombre derrière le logo pour qu'il se détache bien du fond */
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.7)) drop-shadow(0 3px 14px rgba(0, 0, 0, 0.85));
+}
+
+.brand-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* même reflet que le titre (chromeShift) : bande claire large qui glisse lentement */
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.32) 0%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0) 68%, rgba(0, 0, 0, 0.32) 100%) 0% 50% / 200% 200%;
+  -webkit-mask: url("logo-merilia-3d.png?v=6") center / contain no-repeat;
+  mask: url("logo-merilia-3d.png?v=6") center / contain no-repeat;
+  animation: chromeShift 8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo::after { animation: none; opacity: 0; }
+}
+
 /* ── Haut de page ────────────────────────────────── */
 .hero-info {
   display: flex;
@@ -1205,9 +1249,9 @@ body {
   height: 15px;
 }
 
-/* ── Biographie : texte aligné à gauche, plus facile à lire ── */
+/* ── Biographie : texte centré ── */
 .about-desc {
-  text-align: left;
+  text-align: center;
   max-width: 60ch;
 }
 

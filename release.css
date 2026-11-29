@@ -14,7 +14,7 @@
   /* Silver text hierarchy */
   --t1: #ffffff;
   --t2: rgba(240, 240, 248, 0.75);
-  --t3: rgba(220, 220, 230, 0.45);
+  --t3: rgba(220, 220, 230, 0.62); /* ≈ 5:1 sur fond sombre (lisibilité) */
 
   /* Chrome / Silver accent */
   --silver: #d0d0dc;
@@ -280,7 +280,7 @@ body {
   font-weight: 800;
   letter-spacing: 0.15em;
   color: var(--t3);
-  opacity: 0.6;
+  opacity: 0.85;
   transition: all 0.3s;
   z-index: 1;
   pointer-events: none;
@@ -708,7 +708,7 @@ body {
   align-items: center;
   justify-content: center;
   transition: all 0.3s var(--ease);
-  opacity: 0.6;
+  opacity: 0.8;
   text-decoration: none;
 }
 

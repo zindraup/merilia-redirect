@@ -7,14 +7,13 @@
   <meta name="theme-color" content="#060608">
   <title>MERILIA - Page introuvable</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;700;900&display=swap" rel="stylesheet">
+  <!-- Police Inter hébergée sur le site (déclarée dans ambient.css) -->
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     :root {
       --bg: #060608;
       --t2: rgba(240, 240, 248, 0.75);
-      --t3: rgba(220, 220, 230, 0.45);
+      --t3: rgba(220, 220, 230, 0.62); /* ≈ 5:1 sur fond sombre (lisibilité) */
       --silver-light: #e2e2ee;
       --silver-bright: #eeeef4;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -75,14 +74,14 @@
     a:hover { transform: translateY(-2px); }
   </style>
   <!-- Lueur du fond, grain : communs à toutes les pages (chemins absolus : la 404 peut s'afficher à n'importe quelle adresse) -->
-  <link rel="stylesheet" href="/ambient.css">
+  <link rel="stylesheet" href="/ambient.css?v=20261129">
 </head>
 <body>
   <div class="bg-ambient" aria-hidden="true">
     <div class="bg-blur-orb"></div>
   </div>
   <div class="bg-noise" aria-hidden="true"></div>
-  <script src="/ambient.js"></script>
+  <script src="/ambient.js?v=20261129"></script>
   <h1>MERILIA</h1>
   <p>Cette page n'existe pas (ou plus).</p>
   <a href="/">RETOUR AU SITE</a>

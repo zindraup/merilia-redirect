@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#060608">
   <title>MERILIA — Admin</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Police Inter hébergée sur le site  -->
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <style>@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('fonts/inter-latin-wght-normal.woff2') format('woff2'); }</style>
   <style>
     :root {
       --bg: #060608;
@@ -19,7 +19,7 @@
       --line2: rgba(255, 255, 255, 0.16);
       --t1: #ffffff;
       --t2: rgba(240, 240, 248, 0.75);
-      --t3: rgba(220, 220, 230, 0.45);
+      --t3: rgba(220, 220, 230, 0.62); /* ≈ 5:1 sur fond sombre (lisibilité) */
       --silver: #d0d0dc;
       --silver-light: #e2e2ee;
       --silver-bright: #eeeef4;
@@ -1020,6 +1020,11 @@
         const tree = [];
         for (const f of files) {
           if (f.delete) {
+            // suppression facultative : seulement si le fichier existe (sinon GitHub refuse le commit)
+            if (f.optional) {
+              try { await gh(`/contents/${encodeURIComponent(f.path)}?ref=${REPO.branch}`); }
+              catch (e) { continue; }
+            }
             tree.push({ path: f.path, mode: '100644', type: 'blob', sha: null });
             continue;
           }
@@ -1069,20 +1074,32 @@
         }).map(x => x.r);
       }
 
+      // Images dérivées d'une pochette cover_<id>.jpg?v=… (créées à l'envoi de la pochette) :
+      // - miniature 640 px affichée sur le site : cover_<id>_sm.jpg?v=…
+      // - image de partage 1200 × 630 (réseaux sociaux) : og_<id>.jpg?v=…
+      function thumbOf(rel) {
+        return String(rel.cover || '').replace(/(\.[a-z0-9]+)(\?|$)/i, '_sm$1$2');
+      }
+      function ogOf(rel) {
+        const m = String(rel.cover || '').match(/^cover_(.+?)\.[a-z0-9]+(\?.*)?$/i);
+        return m ? `og_${m[1]}.jpg${m[2] || ''}` : rel.cover; // pochette hors format : on la garde
+      }
+
       function fillTemplate(tpl, rel, conf) {
-        const map = { ID: rel.id, TITLE: rel.title, COVER: rel.cover, ARTIST: conf.artist, SITE_URL: conf.siteUrl };
-        return tpl.replace(/\{\{(ID|TITLE|COVER|ARTIST|SITE_URL)\}\}/g, (_, k) => esc(map[k]));
+        const map = { ID: rel.id, TITLE: rel.title, COVER: rel.cover, THUMB: thumbOf(rel), OG: ogOf(rel), ARTIST: conf.artist, SITE_URL: conf.siteUrl };
+        return tpl.replace(/\{\{(ID|TITLE|COVER|THUMB|OG|ARTIST|SITE_URL)\}\}/g, (_, k) => esc(map[k]));
       }
 
       // Met à jour les métadonnées de index.html (aperçus de partage + hero sans JS)
       function updateIndexHtml(html, featured, conf) {
-        const abs = `${conf.siteUrl}/${featured.cover}`;
+        const abs = `${conf.siteUrl}/${ogOf(featured)}`;
         return html
           .replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${esc(abs)}$2`)
           .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${esc(abs)}$2`)
-          .replace(/(<link rel="preload" as="image" href=")[^"]*(")/, `$1${esc(featured.cover)}$2`)
-          .replace(/(<img src=")[^"]*(" alt="[^"]*" class="hero-artwork-img")/, `$1${esc(featured.cover)}$2`)
-          .replace(/(<h1 class="hero-track-title" id="hero-title">)[^<]*(<\/h1>)/, `$1${esc(featured.title.toUpperCase())}$2`);
+          .replace(/(<link rel="preload" as="image" href=")[^"]*(")/, `$1${esc(thumbOf(featured))}$2`)
+          .replace(/(<img src=")[^"]*(" data-full=")[^"]*("[^>]*class="hero-artwork-img")/, `$1${esc(thumbOf(featured))}$2${esc(featured.cover)}$3`)
+          .replace(/("image": ")[^"]*(")/, `$1${esc(abs)}$2`)
+          .replace(/(<h[12] class="hero-track-title" id="hero-title">)[^<]*(<\/h[12]>)/, `$1${esc(featured.title.toUpperCase())}$2`);
       }
 
       // sitemap.xml pour le référencement (accueil + une page par titre)
@@ -1161,9 +1178,52 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
         const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.88));
-        return { blob, width: canvas.width, height: canvas.height };
+
+        // Miniature 640 px (affichage sur le site : ~6× plus légère)
+        const sm = document.createElement('canvas');
+        const smScale = Math.min(1, 640 / Math.max(canvas.width, canvas.height));
+        sm.width = Math.round(canvas.width * smScale);
+        sm.height = Math.round(canvas.height * smScale);
+        const sctx = sm.getContext('2d');
+        sctx.imageSmoothingQuality = 'high';
+        sctx.drawImage(canvas, 0, 0, sm.width, sm.height);
+        const smBlob = await new Promise(r => sm.toBlob(r, 'image/jpeg', 0.82));
+
+        // Image de partage 1200 × 630 : pochette nette au centre, sur la même pochette
+        // floutée et assombrie (une pochette carrée serait rognée par X / Facebook)
+        const og = document.createElement('canvas');
+        og.width = 1200; og.height = 630;
+        const octx = og.getContext('2d');
+        octx.fillStyle = '#060608';
+        octx.fillRect(0, 0, 1200, 630);
+        // flou : on réduit beaucoup puis on agrandit (marche dans tous les navigateurs)
+        // pochette non carrée : on garde le carré central
+        const side = Math.min(canvas.width, canvas.height);
+        const sx = (canvas.width - side) / 2, sy = (canvas.height - side) / 2;
+        const tiny = document.createElement('canvas');
+        tiny.width = 24; tiny.height = 24;
+        const tctx = tiny.getContext('2d');
+        tctx.imageSmoothingQuality = 'high';
+        tctx.drawImage(canvas, sx, sy, side, side, 0, 0, 24, 24);
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = 'high';
+        octx.drawImage(tiny, 0, 0, 24, 24, 0, (630 - 1200) / 2, 1200, 1200);
+        octx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        octx.fillRect(0, 0, 1200, 630);
+        const S = 520, ox = (1200 - S) / 2, oy = (630 - S) / 2;
+        octx.save();
+        octx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+        octx.shadowBlur = 50;
+        octx.shadowOffsetY = 14;
+        octx.fillStyle = '#060608';
+        octx.fillRect(ox, oy, S, S);
+        octx.restore();
+        octx.drawImage(canvas, sx, sy, side, side, ox, oy, S, S);
+        const ogBlob = await new Promise(r => og.toBlob(r, 'image/jpeg', 0.86));
+
+        URL.revokeObjectURL(url);
+        return { blob, smBlob, ogBlob, width: canvas.width, height: canvas.height };
       }
 
       function blobToB64(blob) {
@@ -1331,8 +1391,10 @@
 
       async function handleCover(file) {
         try {
-          const { blob, width, height } = await prepareCover(file);
+          const { blob, smBlob, ogBlob, width, height } = await prepareCover(file);
           state.coverBlob = blob;
+          state.coverSmBlob = smBlob;
+          state.coverOgBlob = ogBlob;
           $('f-cover-preview').src = URL.createObjectURL(blob);
           $('cover-hint').innerHTML = `${esc(file.name)}<br>${width} × ${height} px · ${Math.round(blob.size / 1024)} Ko` +
             (Math.abs(width - height) > 4 ? '<br><span style="color:var(--warn)">⚠️ Image non carrée : elle sera recadrée à l\'affichage.</span>' : '');
@@ -1430,6 +1492,9 @@
             const coverPath = `cover_${id}.jpg`;
             rel.cover = isNew ? coverPath : `${coverPath}?v=${Date.now().toString(36)}`;
             files.push({ path: coverPath, base64: await blobToB64(state.coverBlob) });
+            // miniature (affichage) et image de partage (réseaux sociaux)
+            if (state.coverSmBlob) files.push({ path: `cover_${id}_sm.jpg`, base64: await blobToB64(state.coverSmBlob) });
+            if (state.coverOgBlob) files.push({ path: `og_${id}.jpg`, base64: await blobToB64(state.coverOgBlob) });
           }
           if (!rel.year && !rel.releaseDate) rel.year = String(new Date().getFullYear());
 
@@ -1472,7 +1537,11 @@
             { path: 'sitemap.xml', content: buildSitemap(conf) }
           ];
           const coverPath = (rel.cover || '').split('?')[0];
-          if (coverPath === `cover_${id}.jpg`) files.push({ path: coverPath, delete: true });
+          if (coverPath === `cover_${id}.jpg`) {
+            files.push({ path: coverPath, delete: true });
+            files.push({ path: `cover_${id}_sm.jpg`, delete: true, optional: true });
+            files.push({ path: `og_${id}.jpg`, delete: true, optional: true });
+          }
           if (conf.releases.length) {
             files.push({ path: 'index.html', content: updateIndexHtml(await readFile('index.html'), sortReleases(conf.releases)[0], conf) });
           }

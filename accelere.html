@@ -17,7 +17,9 @@
   <meta property="og:title" content="MERILIA - Accélère">
   <meta property="og:description" content="Single disponible sur toutes les plateformes de streaming.">
   <meta property="og:url" content="https://merilia.saint-drop.com/accelere.html">
-  <meta property="og:image" content="https://merilia.saint-drop.com/cover_accelere.jpg?v=mx0v6u5j">
+  <meta property="og:image" content="https://merilia.saint-drop.com/og_accelere.jpg?v=mx0v6u5j">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:alt" content="MERILIA - Accélère Cover HD">
 
@@ -25,19 +27,18 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MERILIA - Accélère">
   <meta name="twitter:description" content="Single disponible sur toutes les plateformes de streaming.">
-  <meta name="twitter:image" content="https://merilia.saint-drop.com/cover_accelere.jpg?v=mx0v6u5j">
+  <meta name="twitter:image" content="https://merilia.saint-drop.com/og_accelere.jpg?v=mx0v6u5j">
   <meta name="twitter:image:alt" content="MERILIA - Accélère Cover HD">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="transitions.css">
-  <link rel="stylesheet" href="release.css">
+  <!-- Police Inter hébergée sur le site (déclarée dans ambient.css) -->
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="transitions.css?v=20261129">
+  <link rel="stylesheet" href="release.css?v=20261129">
   <!-- Lueur du fond, grain et ombres tramées : communs à toutes les pages -->
-  <link rel="stylesheet" href="ambient.css">
+  <link rel="stylesheet" href="ambient.css?v=20261129">
   <noscript><style>body { opacity: 1 !important; }</style></noscript>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="cover_accelere.jpg?v=mx0v6u5j">
+  <link rel="preload" as="image" href="cover_accelere_sm.jpg?v=mx0v6u5j">
   <link rel="prefetch" href="index.html">
 </head>
 
@@ -47,7 +48,7 @@
     <div class="bg-blur-orb"></div>
   </div>
   <div class="bg-noise" aria-hidden="true"></div>
-  <script src="ambient.js"></script>
+  <script src="ambient.js?v=20261129"></script>
 
   <!-- Contenu généré par release.js à partir de config.js -->
   <main class="container" id="release-root">
@@ -86,11 +87,11 @@
     </div>
   </div>
 
-  <script src="config.js"></script>
-  <script src="site.js"></script>
-  <script src="modal.js"></script>
-  <script src="release.js"></script>
-  <script src="transitions.js"></script>
+  <script src="config.js?v=20261129"></script>
+  <script src="site.js?v=20261129"></script>
+  <script src="modal.js?v=20261129"></script>
+  <script src="release.js?v=20261129"></script>
+  <script src="transitions.js?v=20261129"></script>
 </body>
 
 </html>

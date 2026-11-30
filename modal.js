@@ -979,15 +979,45 @@
       return { title: '' };
     }
 
-    // Le retour à la ligne se fait juste après le réseau : la suite du texte est
-    // identique pour Instagram et TikTok, donc coupée au même mot dans les deux onglets
+    // Texte d'invitation : même retour à la ligne pour Instagram et TikTok.
+    // La coupure est choisie en affichant réellement la version Instagram (la
+    // plus longue) et en comptant ses lignes, puis appliquée aux deux onglets :
+    // avant « dès la sortie » si ça tient sur 2 lignes, sinon avant le titre,
+    // sinon après le réseau.
+    const DESC = [
+      (net, t) => `Laisse ton ${net} pour recevoir le lien de ${t}<br>dès la sortie.`,
+      (net, t) => `Laisse ton ${net} pour recevoir le lien de<br>${t} dès la sortie.`,
+      (net, t) => `Laisse ton ${net}<br>pour recevoir le lien de ${t} dès la sortie.`
+    ];
+    let breakFor = { key: '', mode: 0 };
+    function descLines() {
+      const lh = parseFloat(getComputedStyle(modalDesc).lineHeight) || 20;
+      return Math.round(modalDesc.getBoundingClientRect().height / lh);
+    }
+    function descHtml(net, title) {
+      const t = `<strong>${title}</strong>`;
+      const key = modalDesc.clientWidth + '|' + title;   // même ouverture, même largeur, même titre
+      if (breakFor.key !== key) {
+        let mode = DESC.length - 1;
+        for (let i = 0; i < DESC.length - 1; i++) {
+          modalDesc.innerHTML = DESC[i]('Instagram', t);
+          if (descLines() <= 2) { mode = i; break; }
+        }
+        breakFor = { key, mode };
+      }
+      return DESC[breakFor.mode](net, t);
+    }
+    // police du site chargée après coup : on refait le calcul
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        breakFor.key = '';
+        if (modal.classList.contains('active') && !isSubmitted) updateTextsForRelease(activeRelease || resolveRelease());
+      });
+    }
+
     function updateTextsForRelease(rel) {
       const title = (rel.title || '').toUpperCase();
-      if (currentMode === 'ig') {
-        modalDesc.innerHTML = `Laisse ton Instagram<br>pour recevoir le lien de <strong>${title}</strong> dès la sortie.`;
-      } else {
-        modalDesc.innerHTML = `Laisse ton TikTok<br>pour recevoir le lien de <strong>${title}</strong> dès la sortie.`;
-      }
+      modalDesc.innerHTML = descHtml(currentMode === 'ig' ? 'Instagram' : 'TikTok', title);
       if (successMsg) {
         successMsg.innerHTML = `Tu recevras le lien direct vers <strong>${title}</strong> en avant-première dès sa sortie. 🔥`;
       }
@@ -1232,6 +1262,7 @@
     // Ouverture publique de la modale
     window.openPreSaveModal = function (rel) {
       activeRelease = resolveRelease(rel);
+      breakFor.key = '';                                 // coupure recalculée à chaque ouverture (police chargée)
       updateTextsForRelease(activeRelease);
 
       // Si l'utilisateur s'est déjà inscrit pendant cette session, maintenir l'écran de validation
@@ -1260,6 +1291,7 @@
       modalSubmitBtn.textContent = 'Confirmer la pre-save';
       modalSubmitBtn.style.opacity = '';
       modalSubmitBtn.style.pointerEvents = '';
+      updateTextsForRelease(activeRelease);              // texte de l'onglet Instagram (remis par défaut)
 
       showModal();
 
@@ -1283,6 +1315,10 @@
       // le fond animé (grain, reflets) se met en pause derrière le voile
       document.documentElement.classList.add('modal-open');
     }
+
+    window.addEventListener('resize', () => {
+      if (modal.classList.contains('active') && !isSubmitted) updateTextsForRelease(activeRelease || resolveRelease());
+    });
 
     window.closeModal = closeModal;
     window.closePreSaveModal = closeModal;

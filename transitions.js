@@ -3,6 +3,8 @@
  * Gère le fondu d'entrée, de sortie et le préchargement des images de fond.
  */
 (function () {
+  let leaving = false;
+
   // 1. Préchargement des covers (après le chargement de la page, pour ne pas la ralentir)
   window.addEventListener('load', function () {
     const releases = (window.CONFIG && window.CONFIG.releases) || [];
@@ -16,10 +18,11 @@
 
   // 2. Entrée : le contenu apparaît avec son animation (le fond est déjà là)
   function showPage() {
-    requestAnimationFrame(() => {
-      document.body.classList.remove('page-leaving');
-      document.body.classList.add('page-loaded');
-    });
+    leaving = false;
+    // tout de suite : la page redevient touchable dès son affichage (retour
+    // arrière compris), sans attendre la prochaine image
+    document.body.classList.remove('page-leaving');
+    requestAnimationFrame(() => document.body.classList.add('page-loaded'));
   }
 
   if (document.readyState === 'loading') {
@@ -33,7 +36,6 @@
 
   // 3. Sortie : le contenu s'efface, puis on change de page (durée = transitions.css)
   const LEAVE_MS = 220;
-  let leaving = false;
   function go(href) {
     if (leaving) return;
     leaving = true;

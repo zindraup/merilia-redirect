@@ -7,15 +7,10 @@
    <body> emportait le fond avec lui → écran noir entre deux pages).
    =================================================== */
 
-/* Changement de page natif (Chrome, Edge, Safari) : bascule instantanée,
-   sans fondu enchaîné de toute la page — le fond reste parfaitement fixe. */
-@view-transition {
-  navigation: auto;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
+/* Pas de « view transition » native entre les pages : sur iPhone, pendant
+   qu'elle se termine, la nouvelle page ignorait parfois le premier geste
+   (le doigt posé pour défiler ne faisait rien). Le fond identique sur toutes
+   les pages et le fondu du contenu suffisent. */
 
 html {
   background-color: #060608 !important;

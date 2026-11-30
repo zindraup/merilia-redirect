@@ -1721,31 +1721,6 @@ body {
 }
 
 
-/* « PROCHAIN SINGLE » entre deux traits fins (même style que la première
-   version de l'accueil) */
-.release-kicker {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin: 0 0 24px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.42em;
-  text-transform: uppercase;
-  color: rgba(235, 235, 245, 0.575);  /* 15 % plus clair */
-  animation: fadeIn .8s .1s both;
-}
-.release-kicker-line {
-  width: 26px;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.32));
-}
-.release-kicker-line:last-child {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
-  margin-left: -0.42em; /* compense l'espacement après la dernière lettre */
-}
-
 /* Compte à rebours en cases : la case d'origine, les chiffres fins qui roulent dedans */
 .hx-countdown .hx-box {
   display: flex;

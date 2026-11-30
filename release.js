@@ -45,7 +45,6 @@
       // aux chiffres fins qui roulent (sans cases)
       const date = M.releaseDateLabel(rel);
       return `
-        <p class="release-kicker" id="release-badge"><span class="release-kicker-line"></span><span>PROCHAIN SINGLE</span><span class="release-kicker-line"></span></p>
         ${cover}
         <p class="headline headline-date">${date ? `SORTIE LE ${esc(date.toUpperCase())}` : 'BIENTÔT DISPONIBLE'}</p>
         <div class="countdown hx-countdown" id="countdown" aria-live="off">

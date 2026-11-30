@@ -1854,3 +1854,14 @@ body {
   color: var(--silver);
   opacity: 0.7;
 }
+
+/* Avant la sortie : bouton « Me prévenir » avec une cloche (dessin au trait),
+   */
+.hero-cta-btn svg.ic-bell,
+.card-action-listen svg.ic-bell {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

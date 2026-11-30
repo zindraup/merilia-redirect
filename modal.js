@@ -734,7 +734,14 @@
       }
 
       .modal-card .modal-title-text {
-        padding: 0 34px;
+        padding: 0 30px;
+        font-size: clamp(16px, 4.8vw, 20px);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      /* Toujours sur une ligne : sans la place pour « à l'écouter », il reste « Sois le premier » */
+      @media (max-width: 374px) {
+        .modal-card .modal-title-text .mt-more { display: none; }
       }
 
       .modal-card .modal-text {
@@ -754,6 +761,15 @@
 
     /* même épaisseur que les autres mots blancs du site */
     .listen-title { font-weight: 510; }
+
+    /* Bouton « Me prévenir » à glisser (styles communs dans slider.css) */
+    .modal-card .notify-slide {
+      width: 100%;
+      --ns-h: 58px;
+    }
+    .modal-card .notify-slide .ns-label {
+      font-size: 12px;
+    }
 
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -787,7 +803,7 @@
         </div>
 
         <div id="modal-content">
-          <h3 class="modal-title-text" style="text-align: center;">Rejoindre la liste</h3>
+          <h3 class="modal-title-text" style="text-align: center;">Sois le premier<span class="mt-more"> à l'écouter</span></h3>
           <p class="modal-text" id="modal-desc">
             Laisse ton Instagram ou ton TikTok pour recevoir le lien de <strong></strong> dès la sortie.
           </p>
@@ -816,7 +832,7 @@
           </div>
 
           <button class="cta-btn" id="modal-submit-btn" type="button" style="max-width: 100%; width: 100%;">
-            Confirmer la pre-save
+            Me prévenir
           </button>
         </div>
 
@@ -970,7 +986,7 @@
     const ttGroup = document.getElementById('tt-group');
     const handleInput = document.getElementById('handle-input');
     const ttInput = document.getElementById('tt-input');
-    const modalSubmitBtn = document.getElementById('modal-submit-btn');
+    let modalSubmitBtn = document.getElementById('modal-submit-btn');
     const successMsg = document.getElementById('success-message');
     const spotifyPrompt = document.getElementById('spotify-prompt');
     const btnSpotifyPresave = document.getElementById('btn-spotify-presave');
@@ -985,30 +1001,32 @@
     // Texte d'invitation : même retour à la ligne pour Instagram et TikTok.
     // La coupure est choisie en affichant réellement la version Instagram (la
     // plus longue) et en comptant ses lignes, puis appliquée aux deux onglets :
-    // avant « dès la sortie » si ça tient sur 2 lignes, sinon avant le titre,
-    // sinon après le réseau.
+    // avant « dès sa sortie » si ça tient sur 2 lignes, sinon avant le titre,
+    // sinon après le réseau. La date vient du morceau (config.js) : le texte
+    // suit tout seul chaque nouvelle sortie.
     const DESC = [
-      (net, t) => `Laisse ton ${net} pour recevoir le lien de ${t}<br>dès la sortie.`,
-      (net, t) => `Laisse ton ${net} pour recevoir le lien de<br>${t} dès la sortie.`,
-      (net, t) => `Laisse ton ${net}<br>pour recevoir le lien de ${t} dès la sortie.`
+      (net, t, d) => `Laisse ton ${net} et je t'envoie le lien de ${t}<br>dès sa sortie${d}.`,
+      (net, t, d) => `Laisse ton ${net} et je t'envoie le lien de<br>${t} dès sa sortie${d}.`,
+      (net, t, d) => `Laisse ton ${net}<br>et je t'envoie le lien de ${t} dès sa sortie${d}.`
     ];
     let breakFor = { key: '', mode: 0 };
     function descLines() {
       const lh = parseFloat(getComputedStyle(modalDesc).lineHeight) || 20;
       return Math.round(modalDesc.getBoundingClientRect().height / lh);
     }
-    function descHtml(net, title) {
+    function descHtml(net, title, date) {
       const t = `<strong>${title}</strong>`;
-      const key = modalDesc.clientWidth + '|' + title;   // même ouverture, même largeur, même titre
+      const d = date ? `, le ${date}` : '';
+      const key = modalDesc.clientWidth + '|' + title + '|' + d;   // même largeur, même titre, même date
       if (breakFor.key !== key) {
         let mode = DESC.length - 1;
         for (let i = 0; i < DESC.length - 1; i++) {
-          modalDesc.innerHTML = DESC[i]('Instagram', t);
+          modalDesc.innerHTML = DESC[i]('Instagram', t, d);
           if (descLines() <= 2) { mode = i; break; }
         }
         breakFor = { key, mode };
       }
-      return DESC[breakFor.mode](net, t);
+      return DESC[breakFor.mode](net, t, d);
     }
     // police du site chargée après coup : on refait le calcul
     if (document.fonts && document.fonts.ready) {
@@ -1020,7 +1038,9 @@
 
     function updateTextsForRelease(rel) {
       const title = (rel.title || '').toUpperCase();
-      modalDesc.innerHTML = descHtml(currentMode === 'ig' ? 'Instagram' : 'TikTok', title);
+      const M = window.MERILIA;
+      const date = M && M.releaseDateLabel && !M.isReleased(rel) ? M.releaseDateLabel(rel) : '';
+      modalDesc.innerHTML = descHtml(currentMode === 'ig' ? 'Instagram' : 'TikTok', title, date);
       if (successMsg) {
         successMsg.innerHTML = `Tu recevras le lien direct vers <strong>${title}</strong> en avant-première dès sa sortie. 🔥`;
       }
@@ -1067,31 +1087,50 @@
       });
     });
 
-    // Soumission du formulaire
-    modalSubmitBtn.addEventListener('click', submitPreSave);
+    // Pseudo saisi, nettoyé ('' si invalide)
+    function readHandle() {
+      if (currentMode === 'ig') return handleInput.value.trim().toLowerCase().replace(/^@/, '');
+      // Pseudo TikTok : lettres, chiffres, « _ » et « . », 2 à 24 caractères (accepte un lien collé)
+      const raw = ttInput.value.trim().toLowerCase()
+        .replace(/^https?:\/\/(www\.|vm\.)?tiktok\.com\//, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+      return /^[a-z0-9._]{2,24}$/.test(raw) ? raw : '';
+    }
+    // Pseudo valide ? Sinon : champ en rouge, curseur dedans, le bouton tremble
+    function canSubmit() {
+      if (readHandle()) return true;
+      const inputEl = currentMode === 'ig' ? handleInput : ttInput;
+      inputEl.classList.add('error-input');
+      inputEl.focus();
+      modalSubmitBtn.style.animation = 'shake 0.4s ease';
+      setTimeout(() => modalSubmitBtn.style.animation = '', 400);
+      return false;
+    }
+
+    // Bouton « Me prévenir » : curseur à glisser (ou à toucher) sur téléphone
+    // (slider.js) ; bouton classique à la souris. Glisser avec un pseudo
+    // vide : la poignée revient et le champ tremble.
+    let setSubmitLabel = (t) => { modalSubmitBtn.textContent = t; };
+    if (window.MERILIA && window.MERILIA.actionSlider && window.MERILIA.CAN_SLIDE) {
+      const slide = document.createElement('div');
+      slide.id = 'modal-submit-btn';
+      slide.className = 'modal-slide';
+      slide.setAttribute('role', 'button');
+      slide.setAttribute('tabindex', '0');
+      slide.setAttribute('aria-label', 'Me prévenir');
+      modalSubmitBtn.replaceWith(slide);
+      modalSubmitBtn = slide;
+      setSubmitLabel = window.MERILIA.actionSlider(slide, {
+        label: 'Me prévenir', canOpen: canSubmit, onOpen: submitPreSave
+      }).setLabel;
+    } else {
+      modalSubmitBtn.addEventListener('click', submitPreSave);
+    }
 
     function submitPreSave() {
-      let value = '';
-      const inputEl = currentMode === 'ig' ? handleInput : ttInput;
+      if (!canSubmit()) return;
+      const value = readHandle();
 
-      if (currentMode === 'ig') {
-        value = handleInput.value.trim().toLowerCase().replace(/^@/, '');
-      } else {
-        // Pseudo TikTok : lettres, chiffres, « _ » et « . », 2 à 24 caractères (accepte un lien collé)
-        const raw = ttInput.value.trim().toLowerCase()
-          .replace(/^https?:\/\/(www\.|vm\.)?tiktok\.com\//, '').replace(/^@/, '').replace(/[/?#].*$/, '');
-        value = /^[a-z0-9._]{2,24}$/.test(raw) ? raw : '';
-      }
-
-      if (!value) {
-        inputEl.classList.add('error-input');
-        inputEl.focus();
-        modalSubmitBtn.style.animation = 'shake 0.4s ease';
-        setTimeout(() => modalSubmitBtn.style.animation = '', 400);
-        return;
-      }
-
-      modalSubmitBtn.textContent = 'Envoi en cours...';
+      setSubmitLabel('Envoi en cours…');
       modalSubmitBtn.style.opacity = '0.7';
       modalSubmitBtn.style.pointerEvents = 'none';
 
@@ -1291,7 +1330,7 @@
       ttInput.value = '';
       handleInput.classList.remove('error-input');
       ttInput.classList.remove('error-input');
-      modalSubmitBtn.textContent = 'Confirmer la pre-save';
+      setSubmitLabel('Me prévenir');
       modalSubmitBtn.style.opacity = '';
       modalSubmitBtn.style.pointerEvents = '';
       updateTextsForRelease(activeRelease);              // texte de l'onglet Instagram (remis par défaut)

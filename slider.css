@@ -1,0 +1,325 @@
+/* ===================================================================
+   MERILIA - Curseurs « glisser » (commun à l'accueil et aux pages des titres)
+   Piloté par slider.js : classes is-slider / is-dragging / is-armed /
+   is-complete / is-burst ; variables --sx (px), --sp (0 → 1), --rot (degrés).
+   Animations : transform et opacity uniquement.
+   =================================================================== */
+
+/* Gerbe d'étincelles + onde de choc (calque fixe, créé par slider.js) */
+.slide-burst {
+  position: fixed;
+  width: 0;
+  height: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.slide-burst-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.35), inset 0 0 8px rgba(255, 255, 255, 0.25);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.slide-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.7);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.slide-spark.is-long {
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+}
+
+
+/* ── Bouton « Me prévenir » ─────────────────────────────────────────
+   Une barre de verre fumé ; à gauche, une poignée ronde en argent chromé
+   avec une cloche qui tinte de temps en temps ; le libellé brille et des
+   chevrons invitent à glisser vers la droite. */
+.notify-slide {
+  --ns-h: 58px;
+  --ns-pad: 5px;
+  --ns-k: calc(var(--ns-h) - var(--ns-pad) * 2);
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(86vw, 330px);
+  height: var(--ns-h);
+  margin: 0 auto;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.09));
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.notify-slide:focus-visible {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+@media (hover: hover) {
+  .notify-slide:not(.is-slider):hover {
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  .notify-slide:not(.is-slider):hover .ns-knob {
+    transform: translate3d(6px, 0, 0);
+  }
+}
+.notify-slide:not(.is-slider):active .ns-knob {
+  transform: translate3d(3px, 0, 0) scale(0.96);
+}
+
+/* La poignée */
+.ns-knob {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  width: var(--ns-k);
+  height: var(--ns-k);
+  margin-left: var(--ns-pad);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #060608;
+  background: linear-gradient(135deg, #9a9aa4, var(--silver-light), #fff, var(--silver-light), #9a9aa4);
+  background-size: 300% 300%;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transform: translate3d(var(--sx, 0px), 0, 0);
+  transition: transform 0.35s var(--spring, ease);
+  will-change: transform;
+  animation: nsChrome 6s ease-in-out infinite;
+}
+.notify-slide.is-slider .ns-knob { transition: none; }
+@keyframes nsChrome {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+/* Petit halo qui « respire » autour de la poignée : appel à la toucher */
+.ns-knob::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  opacity: 0;
+  animation: nsCall 2.6s cubic-bezier(0.16, 1, 0.3, 1) 1.2s infinite;
+  pointer-events: none;
+}
+@keyframes nsCall {
+  0%   { transform: scale(1);    opacity: 0.7; }
+  70%  { transform: scale(1.55); opacity: 0; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+.notify-slide.is-dragging .ns-knob::after,
+.notify-slide.is-complete .ns-knob::after { animation: none; opacity: 0; }
+
+/* La cloche : penche selon la vitesse du doigt, grossit au seuil, et tinte
+   toute seule de temps en temps (propriété rotate : indépendante de --rot) */
+.ns-bell {
+  display: flex;
+  transform: rotate(calc(var(--rot, 0) * 1deg)) scale(var(--isc, 1));
+  transition: transform 0.45s var(--spring, ease);
+  transform-origin: 50% 15%;
+  animation: nsRing 3.2s ease-in-out 1.6s infinite;
+}
+.notify-slide.is-dragging .ns-bell { transition: transform 0.12s ease-out; animation: none; }
+.notify-slide.is-armed { --isc: 1.15; }
+.ns-bell svg {
+  width: calc(var(--ns-k) * 0.42);
+  height: calc(var(--ns-k) * 0.42);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes nsRing {
+  0%, 62%, 100% { rotate: 0deg; }
+  66% { rotate: 16deg; }
+  71% { rotate: -14deg; }
+  76% { rotate: 10deg; }
+  81% { rotate: -6deg; }
+  86% { rotate: 3deg; }
+  90% { rotate: 0deg; }
+}
+
+/* Le libellé, centré dans la place restante, avec un reflet qui le balaie */
+.ns-label {
+  position: absolute;
+  left: calc(var(--ns-k) + var(--ns-pad));
+  right: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  background: linear-gradient(90deg, #e4e4ec 0%, #e4e4ec 35%, #fff 50%, #e4e4ec 65%, #e4e4ec 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nsShimmer 2.8s ease-in-out infinite;
+  opacity: calc(1 - var(--sp, 0) * 1.8);
+  transform: translate3d(calc(var(--sp, 0) * 18px), 0, 0);
+}
+.ns-chevrons {
+  display: inline-flex;
+  margin-left: 10px;
+}
+/* Trois chevrons dessinés qui s'allument l'un après l'autre (vers la droite) */
+.ns-chevrons svg {
+  width: 17px;
+  height: 8px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.ns-chevrons path {
+  opacity: 0.25;
+  animation: nsChevron 1.5s ease-in-out infinite;
+}
+.ns-chevrons path:nth-child(2) { animation-delay: .18s; }
+.ns-chevrons path:nth-child(3) { animation-delay: .36s; }
+@keyframes nsChevron {
+  0%, 60%, 100% { opacity: 0.25; }
+  25%           { opacity: 1; }
+}
+@keyframes nsShimmer {
+  0%   { background-position: 100% 0; }
+  60%, 100% { background-position: 0% 0; }
+}
+
+/* Traînée lumineuse derrière la poignée */
+.ns-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  transform: translate3d(calc(var(--sx, 0px) + var(--ns-k) + var(--ns-pad) * 2 - 100%), 0, 0);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, calc(0.04 + var(--sp, 0) * 0.12)) 100%);
+  opacity: min(1, calc(var(--sp, 0) * 3));
+  pointer-events: none;
+}
+.notify-slide.is-complete .ns-fill { opacity: 1; }
+
+/* Lueur qui accompagne la poignée */
+.ns-glow {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--ns-pad) + var(--ns-k) / 2);
+  width: 160px;
+  height: 160px;
+  margin: -80px 0 0 -80px;
+  border-radius: 50%;
+  z-index: 1;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.06) 38%, rgba(255, 255, 255, 0) 68%);
+  transform: translate3d(var(--sx, 0px), 0, 0) scale(calc(0.7 + var(--sp, 0) * 0.5));
+  opacity: calc(var(--sp, 0) * 1.1);
+  pointer-events: none;
+}
+
+/* Reflet qui balaie la barre et contour qui s'illumine à l'arrivée */
+.ns-sheen {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 55%;
+  z-index: 3;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.36) 50%, rgba(255, 255, 255, 0.06) 65%, rgba(255, 255, 255, 0) 100%);
+  transform: translate3d(-110%, 0, 0) skewX(-12deg);
+  opacity: 0;
+  pointer-events: none;
+}
+.notify-slide.is-burst .ns-sheen { animation: nsSheen 0.75s cubic-bezier(0.3, 0.6, 0.2, 1) forwards; }
+@keyframes nsSheen {
+  0%   { transform: translate3d(-110%, 0, 0) skewX(-12deg); opacity: 1; }
+  100% { transform: translate3d(220%, 0, 0) skewX(-12deg); opacity: 1; }
+}
+.ns-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), inset 0 0 28px rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.07);
+  opacity: 0;
+  pointer-events: none;
+}
+.notify-slide.is-burst .ns-flash { animation: nsFlash 0.8s ease-out forwards; }
+@keyframes nsFlash {
+  0%   { opacity: 0; }
+  12%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+.notify-slide.is-armed,
+.notify-slide.is-complete {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+/* « Pop » de la poignée et cloche qui sonne à l'arrivée ; la barre encaisse le choc */
+.notify-slide.is-burst .ns-knob { animation: nsPop 0.5s cubic-bezier(0.34, 1.8, 0.5, 1), nsChrome 6s ease-in-out infinite; }
+.notify-slide.is-burst .ns-bell { animation: nsRingNow 0.7s ease-out; }
+.notify-slide.is-burst { animation: nsThump 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes nsPop {
+  0%   { scale: 1; }
+  30%  { scale: 1.2; }
+  100% { scale: 1; }
+}
+@keyframes nsRingNow {
+  0%   { rotate: 0deg; }
+  15%  { rotate: 22deg; }
+  30%  { rotate: -18deg; }
+  45%  { rotate: 12deg; }
+  60%  { rotate: -7deg; }
+  80%  { rotate: 3deg; }
+  100% { rotate: 0deg; }
+}
+@keyframes nsThump {
+  0%   { scale: 1; }
+  25%  { scale: 0.975; }
+  100% { scale: 1; }
+}
+
+/* Le geste part toujours de la barre, jamais d'un élément intérieur (iOS) */
+.notify-slide > *,
+.notify-slide .ns-bell,
+.notify-slide svg {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.notify-slide.is-slider { touch-action: pan-y; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ns-knob, .ns-knob::after, .ns-bell, .ns-label, .ns-chevrons path,
+  .notify-slide.is-burst, .notify-slide.is-burst .ns-knob,
+  .notify-slide.is-burst .ns-bell, .notify-slide.is-burst .ns-sheen {
+    animation: none;
+  }
+}

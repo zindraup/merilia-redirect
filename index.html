@@ -208,9 +208,10 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="cover_subtil_sm.jpg">
 
-  <link rel="stylesheet" href="home.css?v=20261203j">
+  <link rel="stylesheet" href="home.css?v=20261203n">
   <!-- Lueur du fond, grain et ombres tramées : communs à toutes les pages -->
   <link rel="stylesheet" href="ambient.css?v=20261202d">
+  <link rel="stylesheet" href="slider.css?v=20261203c">
 </head>
 
 <body>
@@ -246,7 +247,7 @@
         <div class="hero-countdown" id="hero-countdown" aria-live="off" hidden></div>
 
         <button type="button" class="hero-cta-btn" id="hero-cta-btn">
-          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+          <svg viewBox="0 0 24 24" id="hero-cta-icon" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
           <span id="hero-cta-text">ÉCOUTER LE TITRE</span>
         </button>
 
@@ -335,8 +336,9 @@
 
   <script src="config.js?v=20261130c"></script>
   <script src="site.js?v=20261202b"></script>
+  <script src="slider.js?v=20261203d"></script>
   <script src="transitions.js?v=20261201c"></script>
-  <script src="modal.js?v=20261202c"></script>
+  <script src="modal.js?v=20261203j"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const M = window.MERILIA;
@@ -356,7 +358,7 @@
       document.getElementById('hero-title').textContent = featured.title;
       M.setCover(heroCover, featured);
       heroCover.alt = `${M.artist} - ${featured.title}`;
-      // Une seule mention « pre-save » (le bouton) ; le reste dit ce qui manque : la date
+      // Une seule invitation (le bouton « Me prévenir ») ; le reste dit ce qui manque : la date
       document.documentElement.classList.toggle('hero-upcoming', !released);
       document.documentElement.classList.toggle('hero-released', released);
       const dateLabel = M.releaseDateLabel(featured);
@@ -368,7 +370,13 @@
       } else {
         document.getElementById('hero-meta').textContent = `Sortie le ${dateLabel}`;
       }
-      document.getElementById('hero-cta-text').textContent = released ? 'ÉCOUTER MAINTENANT' : 'PRE-SAVE';
+      document.getElementById('hero-cta-text').textContent = released ? 'ÉCOUTER MAINTENANT' : 'ME PRÉVENIR';
+      if (!released) {
+        // avant la sortie : une cloche (être prévenu)
+        const ic = document.getElementById('hero-cta-icon');
+        ic.classList.add('ic-bell');
+        ic.innerHTML = '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
+      }
 
       // Compte à rebours (jours · heures · minutes · secondes) : chaque chiffre
       // qui change roule vers le haut, façon compteur mécanique (transform +
@@ -540,8 +548,10 @@
             <p class="release-card-year">${esc(meta || '')}</p>
             <div class="release-card-actions">
               <span class="card-action-listen">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                ${isOut ? 'Écouter' : 'Pre-Save'}
+                ${isOut
+                  ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>'
+                  : '<svg class="ic-bell" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>'}
+                ${isOut ? 'Écouter' : 'Me prévenir'}
               </span>
               <a href="${esc(M.pageUrl(rel))}" class="card-action-page-link" aria-label="Page de ${esc(rel.title)}" title="Page du morceau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
             </div>

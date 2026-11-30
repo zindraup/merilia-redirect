@@ -357,7 +357,7 @@ body {
 }
 
 /* ============================================
-   CURSEUR « GLISSER POUR ÉCOUTER » (écrans tactiles, piloté par release.js)
+   CURSEUR « GLISSER POUR ÉCOUTER » (écrans tactiles, piloté par slider.js)
    --sx = position de la poignée (px), --sp = progression 0 → 1.
    Tons neutres (blanc / argent) : pas de couleur de plateforme pendant le glissement.
    ============================================ */
@@ -503,44 +503,6 @@ body {
   0%   { scale: 1; }
   25%  { scale: 0.975; }
   100% { scale: 1; }
-}
-
-/* Gerbe d'étincelles + onde de choc (calque fixe, créé par release.js) */
-.slide-burst {
-  position: fixed;
-  width: 0;
-  height: 0;
-  z-index: 50;
-  pointer-events: none;
-}
-.slide-burst-ring {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.35), inset 0 0 8px rgba(255, 255, 255, 0.25);
-  opacity: 0;
-  will-change: transform, opacity;
-}
-.slide-spark {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.7);
-  opacity: 0;
-  will-change: transform, opacity;
-}
-.slide-spark.is-long {
-  width: 12px;
-  height: 2px;
-  border-radius: 2px;
 }
 
 /* Le nom et le libellé s'effacent à mesure que la poignée avance */
@@ -1943,4 +1905,11 @@ body {
 .track-title {
   letter-spacing: 0.238em;
   padding-left: 0.238em;
+}
+.cta-wrap {
+  flex-direction: column;
+  align-items: center;
+}
+#release-root .cta-wrap .cta-btn {
+  white-space: nowrap;
 }

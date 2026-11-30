@@ -752,6 +752,9 @@
       }
     }
 
+    /* même épaisseur que les autres mots blancs du site */
+    .listen-title { font-weight: 510; }
+
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-8px); }

@@ -1717,3 +1717,18 @@ body {
     height: calc(86px * var(--hs));
   }
 }
+
+/* Épaisseur unique pour les mots blancs (titres, plateformes) et les chiffres
+   du compte à rebours : 510 (cf. pages des titres) */
+.release-card-title,
+.sheet-title,
+.sheet-platform-name {
+  font-weight: 510;
+}
+.hero .hx-digits {
+  font-weight: 510;
+}
+.hero .hx-d {
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}

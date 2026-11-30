@@ -1838,3 +1838,20 @@ body {
     height: 86px;
   }
 }
+
+/* Épaisseur unique pour les mots blancs (titres, plateformes) et les chiffres
+   du compte à rebours : 510, pile entre l'ancien compte à rebours (320) et les
+   anciens mots blancs (700 en moyenne : titres 800, plateformes 600) */
+.prev-title,
+.promo-title,
+.platform-name,
+.platform-pill-name {
+  font-weight: 510;
+}
+.hx-countdown .hx-digits {
+  font-weight: 510;
+}
+.hx-countdown .hx-d {
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}

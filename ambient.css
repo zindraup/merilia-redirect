@@ -149,3 +149,17 @@
 .has-aura:hover::after {
   opacity: 1;
 }
+
+/* Les ombres tramées des cartes débordent de l'écran (calques ±110 px) :
+   sur iPhone, Safari ignorait « overflow-x: hidden » du <body> (reporté sur
+   la fenêtre) et laissait défiler la page vers la droite. Avec « clip » sur
+   <html> ET <body>, c'est <body> lui-même (toujours large comme l'écran) qui
+   coupe, sans créer de zone de défilement : le défilement vertical, les
+   écouteurs de scroll et les éléments collants restent intacts.
+   (Navigateurs sans « clip » : on garde l'ancien comportement.) */
+html {
+  overflow-x: clip;
+}
+html body {
+  overflow-x: clip;
+}

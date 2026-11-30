@@ -26,16 +26,41 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(0, 0, 0, 0);
       pointer-events: none;
-      transition: background .4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Voile sombre : un calque fixe qui ne fait que passer de transparent à opaque
+       (pas de flou d'arrière-plan : recalculé à chaque saut du grain animé
+       en dessous, il saccadait toute l'ouverture sur téléphone) */
+    .modal-ov::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 3, 5, 0.8);
+      opacity: 0;
+      transition: opacity .35s ease;
+      will-change: opacity;
     }
 
     .modal-ov.active {
-      background: rgba(0, 0, 0, 0.7);
       pointer-events: auto;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .modal-ov.active::before {
+      opacity: 1;
+    }
+
+    /* Derrière le voile, tout ce qui bouge en continu se met en pause :
+       la carte graphique est entièrement libre pour l'ouverture */
+    html.modal-open .bg-noise::before,
+    html.modal-open .bg-noise .grain-canvas,
+    html.modal-open body > main,
+    html.modal-open body > main * {
+      animation-play-state: paused !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal-ov::before, .modal-card { transition-duration: .01s !important; }
     }
 
     .modal-card {
@@ -45,12 +70,15 @@
       border: 1px solid var(--card-border, rgba(255, 255, 255, 0.08));
       border-radius: 28px;
       padding: 32px 24px;
-      transform: translate(-50%, -40%) scale(0.92);
+      transform: translate3d(-50%, -42%, 0) scale(0.94);
       opacity: 0;
       position: absolute;
       top: 50%;
       left: 50%;
-      transition: all .4s cubic-bezier(0.16, 1, 0.3, 1);
+      /* seulement transform + opacity : animés par la carte graphique, aucune mise en page */
+      transition: transform .45s cubic-bezier(0.16, 1, 0.3, 1), opacity .3s ease;
+      will-change: transform, opacity;
+      backface-visibility: hidden;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
       max-height: 90vh;
       overflow-y: auto;
@@ -58,7 +86,7 @@
     }
 
     .modal-ov.active .modal-card {
-      transform: translate(-50%, -50%) scale(1);
+      transform: translate3d(-50%, -50%, 0) scale(1);
       opacity: 1;
     }
 
@@ -656,21 +684,24 @@
     @media (max-width: 640px) {
       .modal-card {
         top: auto;
-        bottom: var(--kb-offset, 0px);
+        bottom: 0;
         left: 0;
         width: 100%;
         max-width: none;
         border-radius: 28px 28px 0 0;
         border-bottom: none;
         padding: 30px 22px calc(26px + env(safe-area-inset-bottom, 0px));
-        transform: translateY(100%);
+        transform: translate3d(0, 100%, 0);
         opacity: 1;
         max-height: 92vh;
+        /* le volet monte comme une feuille iOS ; le clavier le pousse en douceur */
+        transition: transform .5s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .modal-ov.active .modal-card,
       .modal-card.keyboard-up {
-        transform: translateY(0) !important;
+        /* au-dessus du clavier : déplacement (transform), jamais « bottom » */
+        transform: translate3d(0, calc(-1 * var(--kb-offset, 0px)), 0) !important;
       }
 
       .modal-handle {
@@ -888,6 +919,7 @@
 
     // Éléments du DOM
     const card = modal.querySelector('.modal-card');
+    const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const modalMainIcon = document.getElementById('modal-main-icon');
     const modalContent = document.getElementById('modal-content');
     const modalSuccess = document.getElementById('modal-success');
@@ -1054,6 +1086,7 @@
     // Fermeture
     function closeModal() {
       modal.classList.remove('active');
+      document.documentElement.classList.remove('modal-open');
       modal.setAttribute('aria-hidden', 'true');
       card.classList.remove('keyboard-up');
       isBackdropClick = false;
@@ -1107,10 +1140,16 @@
 
     // Téléphone : le volet reste au-dessus du clavier
     if (window.visualViewport) {
+      let kbRaf = 0, kbLast = '';
       const placeAboveKeyboard = () => {
-        const vv = window.visualViewport;
-        const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-        card.style.setProperty('--kb-offset', covered > 60 ? covered + 'px' : '0px');
+        if (kbRaf) return;                               // une mesure par image au plus
+        kbRaf = requestAnimationFrame(() => {
+          kbRaf = 0;
+          const vv = window.visualViewport;
+          const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+          const v = covered > 60 ? Math.round(covered) + 'px' : '0px';
+          if (v !== kbLast) { kbLast = v; card.style.setProperty('--kb-offset', v); }
+        });
       };
       window.visualViewport.addEventListener('resize', placeAboveKeyboard);
       window.visualViewport.addEventListener('scroll', placeAboveKeyboard);
@@ -1140,8 +1179,7 @@
         modalMainIcon.style.display = 'none';
         modalContent.style.display = 'none';
         modalSuccess.style.display = 'block';
-        modal.classList.add('active');
-        modal.setAttribute('aria-hidden', 'false');
+        showModal();
         return;
       }
 
@@ -1163,17 +1201,28 @@
       modalSubmitBtn.style.opacity = '';
       modalSubmitBtn.style.pointerEvents = '';
 
-      modal.classList.add('active');
-      modal.setAttribute('aria-hidden', 'false');
+      showModal();
 
+      // Le clavier n'arrive qu'une fois le volet en place (sinon les deux
+      // mouvements se télescopent et l'ouverture saccade)
       setTimeout(() => {
-        if (!isSubmitted) {
-          handleInput.focus();
+        if (!isSubmitted && modal.classList.contains('active')) {
+          handleInput.focus({ preventScroll: true });
           const len = handleInput.value.length;
           handleInput.setSelectionRange?.(len, len);
         }
-      }, 350);
+      }, REDUCE ? 50 : 480);
     };
+
+    function showModal() {
+      // Le style de départ est appliqué avant d'ajouter « active » : la
+      // transition part toujours de la bonne position, dès la 1re image
+      void card.offsetHeight;
+      modal.classList.add('active');
+      modal.setAttribute('aria-hidden', 'false');
+      // le fond animé (grain, reflets) se met en pause derrière le voile
+      document.documentElement.classList.add('modal-open');
+    }
 
     window.closeModal = closeModal;
     window.closePreSaveModal = closeModal;

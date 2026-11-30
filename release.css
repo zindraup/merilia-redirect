@@ -375,7 +375,7 @@ body {
   border-radius: inherit;
   background: linear-gradient(90deg,
     rgba(255, 255, 255, 0.01) 0%,
-    rgba(255, 255, 255, calc(0.03 + var(--sp, 0) * 0.05)) 100%);
+    rgba(255, 255, 255, calc(0.03 + var(--sp, 0) * 0.08)) 100%);
   opacity: min(1, calc(var(--sp, 0) * 3));
   pointer-events: none;
   z-index: 0;
@@ -404,8 +404,136 @@ body {
   border-color: rgba(255, 255, 255, 0.35);
 }
 
-.platform-item.is-slider.is-armed .platform-icon {
-  transform: scale(1.12);
+.platform-item.is-slider.is-armed {
+  --isc: 1.14;
+}
+
+/* L'icône penche selon la vitesse du doigt (--rot, en degrés) et grossit au seuil */
+.platform-item.is-slider .platform-icon,
+.platform-item.is-slider:hover .platform-icon {
+  transform: rotate(calc(var(--rot, 0) * 1deg)) scale(var(--isc, 1));
+  transition: transform 0.45s var(--spring);
+}
+.platform-item.is-slider.is-dragging .platform-icon {
+  transition: transform 0.12s ease-out;
+}
+
+/* Lueur qui accompagne la poignée et s'intensifie avec la progression */
+.platform-item.is-slider .slide-glow {
+  position: absolute;
+  top: 50%;
+  left: 35px;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 38%, rgba(255, 255, 255, 0) 68%);
+  transform: translate3d(var(--sx, 0px), 0, 0) scale(calc(0.7 + var(--sp, 0) * 0.5));
+  opacity: calc(var(--sp, 0) * 1.1);
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform, opacity;
+}
+.platform-item.is-slider.is-armed .slide-glow {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.07) 38%, rgba(255, 255, 255, 0) 68%);
+}
+
+/* Reflet qui balaie toute la barre à l'ouverture (comme une carte brillante) */
+.platform-item.is-slider .slide-sheen {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 55%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.05) 35%, rgba(255, 255, 255, 0.32) 50%, rgba(255, 255, 255, 0.05) 65%, rgba(255, 255, 255, 0) 100%);
+  transform: translate3d(-110%, 0, 0) skewX(-12deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.platform-item.is-slider.is-burst .slide-sheen {
+  animation: slideSheen 0.75s cubic-bezier(0.3, 0.6, 0.2, 1) forwards;
+}
+@keyframes slideSheen {
+  0%   { transform: translate3d(-110%, 0, 0) skewX(-12deg); opacity: 1; }
+  100% { transform: translate3d(220%, 0, 0) skewX(-12deg); opacity: 1; }
+}
+
+/* Contour qui s'illumine d'un coup puis s'estompe */
+.platform-item.is-slider .slide-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), inset 0 0 26px rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.platform-item.is-slider.is-burst .slide-flash {
+  animation: slideFlash 0.8s ease-out forwards;
+}
+@keyframes slideFlash {
+  0%   { opacity: 0; }
+  12%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* « Pop » de la poignée à l'arrivée (propriété scale : n'interfère pas avec son déplacement) */
+.platform-item.is-slider.is-burst .platform-icon-box {
+  animation: knobPop 0.5s cubic-bezier(0.34, 1.8, 0.5, 1);
+}
+@keyframes knobPop {
+  0%   { scale: 1; }
+  30%  { scale: 1.22; }
+  100% { scale: 1; }
+}
+/* La barre encaisse le choc */
+.platform-item.is-slider.is-burst {
+  animation: barThump 0.42s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes barThump {
+  0%   { scale: 1; }
+  25%  { scale: 0.975; }
+  100% { scale: 1; }
+}
+
+/* Gerbe d'étincelles + onde de choc (calque fixe, créé par release.js) */
+.slide-burst {
+  position: fixed;
+  width: 0;
+  height: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.slide-burst-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.35), inset 0 0 8px rgba(255, 255, 255, 0.25);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.slide-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.7);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.slide-spark.is-long {
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
 }
 
 /* Le nom et le libellé s'effacent à mesure que la poignée avance */
@@ -460,7 +588,10 @@ body {
 .platform-item.is-slider .platform-icon-box *,
 .platform-item.is-slider .platform-name,
 .platform-item.is-slider .platform-item-action,
-.platform-item.is-slider .slide-fill {
+.platform-item.is-slider .slide-fill,
+.platform-item.is-slider .slide-glow,
+.platform-item.is-slider .slide-sheen,
+.platform-item.is-slider .slide-flash {
   pointer-events: none;
   -webkit-user-drag: none;
 }
@@ -477,19 +608,16 @@ body {
   background: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 255, 255, 0.1);
 }
-.platform-item.is-slider:hover .platform-icon {
-  transform: none;
-}
-.platform-item.is-slider.is-armed:hover .platform-icon {
-  transform: scale(1.12);
-}
 .platform-item.is-slider.is-complete:hover {
   border-color: rgba(255, 255, 255, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .platform-item.is-slider .platform-item-action,
-  .platform-item.is-slider .slide-chevrons {
+  .platform-item.is-slider .slide-chevrons,
+  .platform-item.is-slider.is-burst,
+  .platform-item.is-slider.is-burst .platform-icon-box,
+  .platform-item.is-slider.is-burst .slide-sheen {
     animation: none;
   }
 }

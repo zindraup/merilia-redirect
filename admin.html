@@ -1091,11 +1091,13 @@
       function fillTemplate(tpl, rel, conf) {
         const map = {
           ID: rel.id, TITLE: rel.title, TITLE_UP: String(rel.title || '').toUpperCase(), COVER: rel.cover, THUMB: thumbOf(rel), OG: ogOf(rel),
-          ARTIST: conf.artist, SITE_URL: conf.siteUrl, TAGLINE: SEO.profileOf(conf).tagline, DESC: SEO.releaseDescription(rel, conf)
+          ARTIST: conf.artist, SITE_URL: conf.siteUrl, TAGLINE: SEO.profileOf(conf).tagline, DESC: SEO.releaseDescription(rel, conf),
+          // même nom d'onglet que celui posé par release.js : il ne change pas au chargement
+          STATUS: SEO.isReleased(rel) ? 'Écouter maintenant' : 'Pre-Save Single'
         };
         return tpl
           .replace('{{JSONLD}}', () => SEO.releaseJsonLd(rel, conf)) // JSON déjà sûr pour <script>, pas d'échappement HTML
-          .replace(/\{\{(ID|TITLE_UP|TITLE|COVER|THUMB|OG|ARTIST|SITE_URL|TAGLINE|DESC)\}\}/g, (_, k) => esc(map[k]));
+          .replace(/\{\{(ID|TITLE_UP|TITLE|COVER|THUMB|OG|ARTIST|SITE_URL|TAGLINE|DESC|STATUS)\}\}/g, (_, k) => esc(map[k]));
       }
 
       // Met à jour les métadonnées de index.html (aperçus de partage + hero sans JS)

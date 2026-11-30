@@ -15,7 +15,7 @@
     })();
   </script>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>MERILIA | Drum and bass pop à voix féminine aérienne – site officiel</title>
+  <title>MERILIA | Drum and Bass</title>
   <meta name="description"
     content="MERILIA, artiste drum and bass pop : chant féminin aigu et aérien sur de la liquid drum and bass. Inspirée par Mylène Farmer. Nouveau single, discographie et liens d'écoute.">
 
@@ -209,7 +209,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="cover_subtil_sm.jpg">
 
-  <link rel="stylesheet" href="home.css?v=20261201d">
+  <link rel="stylesheet" href="home.css?v=20261201p">
   <!-- Lueur du fond, grain et ombres tramées : communs à toutes les pages -->
   <link rel="stylesheet" href="ambient.css?v=20261201d">
 </head>
@@ -220,7 +220,7 @@
     <div class="bg-blur-orb" id="ambient-orb"></div>
   </div>
   <div class="bg-noise" aria-hidden="true"></div>
-  <script src="ambient.js?v=20261201c"></script>
+  <script src="ambient.js?v=20261201d"></script>
 
 
 
@@ -233,21 +233,24 @@
          HERO SECTION - DERNIÈRE SORTIE (FEATURED)
          ============================================ -->
     <section class="hero-section" id="hero" aria-label="Sortie musicale">
-      <div class="hero-artwork-frame" id="hero-art-frame" role="button" tabindex="0" aria-label="Écouter le morceau">
-        <div class="hero-artwork-clip">
-          <img src="cover_subtil_sm.jpg" data-full="cover_subtil.jpg" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0){this.src=this.dataset.full}" alt="Pochette MERILIA" class="hero-artwork-img" id="hero-cover-img">
-        </div>
-      </div>
-
-
-      <div class="hero-info">
+      <div class="hero-info hero-card">
         <div class="hero-badge" id="hero-badge">
           <span class="badge-dot"></span>
           <span id="hero-badge-text">NOUVEAU SINGLE</span>
         </div>
 
-        <h2 class="hero-track-title" id="hero-title">SUBTIL</h2>
-        <p class="hero-meta-sub" id="hero-meta">Nouveau single disponible</p>
+        <!-- Petite pochette carrée, calée sur la hauteur du titre + date, l'ensemble centré -->
+        <div class="hero-head">
+          <div class="hero-artwork-frame" id="hero-art-frame" aria-hidden="true">
+            <div class="hero-artwork-clip">
+              <img src="cover_subtil_sm.jpg" data-full="cover_subtil.jpg" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0){this.src=this.dataset.full}" alt="Pochette MERILIA" class="hero-artwork-img" id="hero-cover-img">
+            </div>
+          </div>
+          <div class="hero-head-text">
+            <h2 class="hero-track-title" id="hero-title">SUBTIL</h2>
+            <p class="hero-meta-sub" id="hero-meta">Nouveau single disponible</p>
+          </div>
+        </div>
 
         <!-- Mini compte à rebours avant la sortie (rempli par le script) -->
         <div class="hero-countdown" id="hero-countdown" aria-live="off" hidden></div>
@@ -352,7 +355,6 @@
 
       // ─── HERO ───────────────────────────────────
       const heroCtaBtn = document.getElementById('hero-cta-btn');
-      const heroArtFrame = document.getElementById('hero-art-frame');
       const heroCover = document.getElementById('hero-cover-img');
       const year = M.year(featured);
 
@@ -417,19 +419,36 @@
         }
       };
 
-      // Avant la sortie, la pochette mène à la page du morceau (compte à rebours),
-      // avec le même fondu de sortie que les liens du site (transitions.js)
+      heroCtaBtn.addEventListener('click', triggerFeatured);
+
+      // Téléphone : la grande pochette ronde est cliquable, comme à l'origine
+      // (avant la sortie, elle mène à la page du morceau et son compte à rebours).
+      // Ordinateur : petite pochette décorative (non cliquable, cf. home.css).
+      const heroArtFrame = document.getElementById('hero-art-frame');
+      const phone = window.matchMedia('(max-width: 600px)');
       const goToFeaturedPage = (e) => {
         e.preventDefault();
         (window.meriliaGo || (u => { window.location.href = u; }))(M.pageUrl(featured));
       };
       const triggerFrame = released ? triggerFeatured : goToFeaturedPage;
-      if (!released) heroArtFrame.setAttribute('aria-label', `Voir la page de ${featured.title} et son compte à rebours`);
-
-      heroCtaBtn.addEventListener('click', triggerFeatured);
-      heroArtFrame.addEventListener('click', triggerFrame);
+      const syncFrameRole = () => {
+        if (phone.matches) {
+          heroArtFrame.setAttribute('role', 'button');
+          heroArtFrame.tabIndex = 0;
+          heroArtFrame.removeAttribute('aria-hidden');
+          heroArtFrame.setAttribute('aria-label', released ? 'Écouter le morceau' : `Voir la page de ${featured.title} et son compte à rebours`);
+        } else {
+          heroArtFrame.removeAttribute('role');
+          heroArtFrame.removeAttribute('tabindex');
+          heroArtFrame.removeAttribute('aria-label');
+          heroArtFrame.setAttribute('aria-hidden', 'true');
+        }
+      };
+      syncFrameRole();
+      phone.addEventListener?.('change', syncFrameRole);
+      heroArtFrame.addEventListener('click', (e) => { if (phone.matches) triggerFrame(e); });
       heroArtFrame.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') triggerFrame(e);
+        if (phone.matches && (e.key === 'Enter' || e.key === ' ')) triggerFrame(e);
       });
 
       // Raccourcis 1-tap sous le bouton (même ouverture que la page du titre)

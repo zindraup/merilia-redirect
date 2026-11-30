@@ -1365,3 +1365,101 @@ body {
     margin: 0 auto;
   }
 }
+
+/* ===================================================
+   HAUT DE LA HOME
+   - Téléphone : version d'origine (grande pochette ronde cliquable, puis
+     badge, titre, date, compte à rebours et bouton, le tout centré).
+   - Ordinateur : encart compact ; badge au-dessus, petite pochette ronde
+     décorative calée sur la hauteur du titre + date, à leur gauche.
+   =================================================== */
+@media (max-width: 600px) {
+  /* les blocs de la version ordinateur s'effacent : leurs éléments
+     reprennent leur place d'origine dans la colonne */
+  .hero-head,
+  .hero-head-text {
+    display: contents;
+  }
+  .hero-head .hero-artwork-frame {
+    order: -1;                                /* la pochette en premier, comme avant */
+  }
+}
+
+@media (min-width: 601px) {
+  .hero-head {
+    /* taille du titre ; la pochette va du haut des majuscules du titre
+       (0,146 × sa taille sous le haut de sa ligne) jusqu'à la ligne de base de la
+       date (3,4 px au-dessus du bas de sa ligne) */
+    --title-fs: clamp(26px, 6.5vw, 36px);
+    --cover-top: calc(var(--title-fs) * 0.146);
+    --head-h: calc(var(--title-fs) * 1.1 + 2px + 13px * 1.3 - var(--cover-top) - 3.4px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 12px;
+    max-width: 100%;
+    margin-bottom: 18px;
+  }
+
+  /* calée sur le texte : du haut de « SUBTIL » au bas de la date ; décorative */
+  .hero-head .hero-artwork-frame {
+    width: var(--head-h);
+    height: var(--head-h);
+    flex: 0 0 auto;
+    margin: var(--cover-top) 0 0;
+    padding: 1.5px;
+    border-radius: 50%;
+    cursor: default;
+    pointer-events: none;
+  }
+  .hero-head .hero-artwork-clip {
+    border-radius: 50%;
+  }
+
+  .hero-head-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    text-align: left;
+    min-width: 0;
+  }
+  .hero-head-text .hero-track-title {
+    margin-bottom: 2px;
+  }
+  .hero-head-text .hero-meta-sub {
+    margin-bottom: 0;
+    line-height: 1.3;
+  }
+
+  /* Encart : même matière que les cartes de la discographie, centré */
+  .hero-section .hero-card {
+    width: min(100%, 300px);
+    padding: 20px 20px 22px;
+    background: rgb(13, 13, 15);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 35px rgba(200, 200, 230, 0.1);
+    animation: fadeInUp .8s .15s both;
+  }
+  .hero-card .hero-countdown {
+    margin-bottom: 16px;
+  }
+  .hero-card .hero-cta-btn {
+    max-width: none;
+    height: 46px;
+  }
+}
+
+/* Téléphone : pas d'encart, donc pas de son ombre tramée non plus */
+@media (max-width: 600px) {
+  .hero-card.has-aura::before,
+  .hero-card.has-aura::after {
+    display: none;
+  }
+}
+@media (min-width: 601px) {
+  .hero-card .hero-quick-platforms:empty {
+    display: none;
+  }
+}

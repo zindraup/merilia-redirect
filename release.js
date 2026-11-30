@@ -696,7 +696,10 @@
     }
 
     const released = M.isReleased(rel);
-    document.title = `${M.artist} - ${rel.title} | ${released ? 'Écouter maintenant' : 'Pre-Save Single'}`;
+    // même nom que celui écrit dans la page par l'admin (pas de changement visible),
+    // mis à jour seulement le jour de la sortie (Pre-Save Single → Écouter maintenant)
+    const tabTitle = `${M.artist} - ${String(rel.title).toUpperCase()} | ${released ? 'Écouter maintenant' : 'Pre-Save Single'}`;
+    if (document.title !== tabTitle) document.title = tabTitle;
     root.classList.toggle('is-upcoming', !released);
     root.innerHTML = heroHtml(rel, released) + othersHtml(rel, released) + footerHtml();
     balanceCardRows();

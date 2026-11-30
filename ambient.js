@@ -21,7 +21,7 @@
 
   // Éléments qui reçoivent l'ombre tramée (home + pages des morceaux)
   const AURA_SELECTOR = [
-    '.hero-artwork-frame', '.release-card',                   // home
+    '.hero-artwork-frame', '.release-card', '.hero-card',     // home
     '.cover-circle', '.previous-release-card', '.promo-card', // pages des morceaux
   ].join(', ');
 

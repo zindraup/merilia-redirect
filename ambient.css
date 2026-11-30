@@ -4,10 +4,23 @@
    Va avec ambient.js. À charger APRÈS les autres feuilles de style.
    =================================================== */
 
-/* ── Police Inter, hébergée sur le site ────────────────
-   Un seul fichier « variable » (toutes les graisses, 47 Ko) au lieu de Google Fonts :
-   plus léger, et l'adresse IP des visiteurs n'est plus envoyée à Google (RGPD).
-   Source : @fontsource-variable/inter 5.2.8 (licence SIL Open Font License). */
+/* ── Police Sora, hébergée sur le site ─────────────────
+   Un seul fichier « variable » (graisses 100 à 800, 34 Ko) : léger, et l'adresse
+   IP des visiteurs n'est pas envoyée à Google (RGPD). Lettres plus larges et
+   rondes qu'Inter (qui paraissait étirée en hauteur).
+   Source : @fontsource-variable/sora 5.1.1 (licence SIL Open Font License). */
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('fonts/sora-latin-wght-normal.woff2') format('woff2-variations'),
+       url('fonts/sora-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Inter, gardée uniquement pour les chiffres du compte à rebours
+   (unicode-range : le fichier n'est chargé que pour des chiffres en Inter) */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -15,7 +28,12 @@
   font-weight: 100 900;
   src: url('fonts/inter-latin-wght-normal.woff2') format('woff2-variations'),
        url('fonts/inter-latin-wght-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0030-0039;
+}
+
+/* Texte courant */
+body {
+  font-weight: 400;
 }
 
 /* ── Lueur du fond ─────────────────────────────────────

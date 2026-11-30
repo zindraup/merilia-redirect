@@ -22,7 +22,7 @@
   --silver-bright: #f4f4fa;
   --silver-glow: rgba(210, 210, 230, 0.16);
 
-  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -1509,7 +1509,7 @@ body {
 .hx-slot {
   position: relative;
   display: block;
-  width: 0.62em;
+  width: 0.76em;                     /* chiffres de Sora : jusqu'à 0,75 em de large */
   height: 1.1em;
   overflow: hidden;
 }
@@ -1731,4 +1731,28 @@ body {
 .hero .hx-d {
   color: #fff;
   -webkit-text-fill-color: #fff;
+}
+
+/* Compte à rebours : chiffres en Inter, 8 % plus fins (469) et élargis de 8 %
+   (le reste du site est en Sora) */
+.hero .hx-digits {
+  font-family: 'Inter', var(--font);
+  font-weight: 510;
+  transform: scaleX(1.08);
+}
+.hero .hx-slot {
+  width: 0.66em;                     /* chiffre le plus large d'Inter : 0,653 em */
+}
+
+/* Titres des cartes : même reflet argenté qui défile que le titre du haut */
+.release-card-title {
+  background: linear-gradient(135deg, #888 0%, var(--silver-bright) 35%, #fff 50%, var(--silver-bright) 65%, #888 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: chromeShift 8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .release-card-title, .prev-title, .promo-title { animation: none; }
 }

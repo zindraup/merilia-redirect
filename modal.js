@@ -701,45 +701,26 @@
     }
 
     /* Téléphone : volet qui monte du bas (comme la fenêtre d'écoute) */
-    /* Téléphone : carte posée JUSTE AU-DESSUS DU CLAVIER, comme collée dessus.
-       --kb = hauteur du clavier (mesurée une fois puis mémorisée ; estimée la
-       toute première fois). La carte y est dès l'ouverture, même avant que le
-       clavier ne soit sorti, et monte / redescend en même temps que lui. */
+    /* Téléphone : carte centrée verticalement dans la partie visible de l'écran.
+       --kb = hauteur réellement couverte par le clavier (0 sans clavier), lue
+       dans visualViewport : quand le clavier sort, la carte glisse pour se
+       centrer dans l'espace restant au-dessus. */
     @media (max-width: 640px) {
       .modal-card {
-        top: auto;
-        bottom: 10px;
+        top: 50%;
         left: 10px;
         right: 10px;
         width: auto;
         max-width: none;
         border-radius: 26px;
         padding: 26px 22px 22px;
-        /* départ : déjà à sa place au-dessus du clavier, un peu plus bas et
-           transparente (le champ reçoit le curseur à ce moment-là : il ne doit
-           jamais être sous le clavier, sinon Safari ferait glisser la page) */
-        opacity: 0;
-        transform: translate3d(0, calc(36px - var(--kb, 0px)), 0);
-        max-height: calc(100% - var(--kb, 0px) - 30px - env(safe-area-inset-top, 0px));
-        /* même rythme que le clavier d'iPhone (ressort doux ~0,4 s) */
-        transition: transform .42s cubic-bezier(0.2, 0.9, 0.25, 1), opacity .22s ease;
+        max-height: calc(100% - var(--kb, 0px) - 20px);
+        transform: translate3d(0, calc(-50% - var(--kb, 0px) / 2), 0) scale(0.96);
+        transition: transform .3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity .25s ease;
       }
 
       .modal-ov.active .modal-card {
-        opacity: 1;
-        transform: translate3d(0, calc(-1 * var(--kb, 0px)), 0);
-      }
-
-      /* Sans clavier (écran de confirmation) : posée en bas, au-dessus de la barre d'accueil */
-      .modal-card.no-kb {
-        --kb: env(safe-area-inset-bottom, 0px) !important;
-      }
-
-      /* Fermeture : la carte redescend avec le clavier qui se rétracte, d'un seul bloc */
-      .modal-ov.closing .modal-card {
-        opacity: 1;
-        transform: translate3d(0, calc(100% + 24px), 0);
-        transition: transform .36s cubic-bezier(0.4, 0.05, 0.6, 1);
+        transform: translate3d(0, calc(-50% - var(--kb, 0px) / 2), 0) scale(1);
       }
 
       .modal-handle {
@@ -1095,9 +1076,8 @@
 
       setTimeout(() => {
         isSubmitted = true;
-        // plus rien à écrire : le clavier se range et la carte descend avec lui
+        // plus rien à écrire : le clavier se range (la carte se recentre seule)
         if (document.activeElement && modal.contains(document.activeElement)) document.activeElement.blur();
-        card.classList.add('no-kb');
         modalMainIcon.style.display = 'none';
         modalContent.style.display = 'none';
         modalSuccess.style.display = 'block';
@@ -1150,46 +1130,20 @@
       try { window.scrollTo({ top: lockY, left: 0, behavior: 'instant' }); } catch (_) { window.scrollTo(0, lockY); }
     }
 
-    // ── Hauteur du clavier (téléphone) ──────────────────────────
-    // Mesurée dès qu'il apparaît, puis mémorisée : aux ouvertures suivantes la
-    // carte est d'emblée exactement au-dessus du clavier. La toute première fois,
-    // on part d'une estimation (corrigée en douceur dès la mesure réelle).
-    const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const isPhone = () => window.matchMedia('(max-width: 640px)').matches;
-    const kbKey = () => 'merilia-kb-' + (window.innerWidth > window.innerHeight ? 'l' : 'p');
-    function kbEstimate() {
-      try { const v = parseInt(localStorage.getItem(kbKey()), 10); if (v > 80) return v; } catch (_) {}
-      const h = (window.screen && window.screen.height) || window.innerHeight;
-      const portrait = window.innerWidth <= window.innerHeight;
-      return Math.round(h * (portrait ? (IS_IOS ? 0.42 : 0.38) : 0.55));
-    }
-    let kbNow = -1;
-    function setKb(px) {
-      if (px === kbNow) return;
-      kbNow = px;
-      card.style.setProperty('--kb', px + 'px');
-    }
-    function measureKb() {
+    // ── Clavier (téléphone) ──────────────────────────────────────
+    // Hauteur réellement couverte par le clavier, lue à chaque changement de
+    // la zone visible : la carte se recentre au-dessus (cf. --kb en CSS).
+    function updateKb() {
       const vv = window.visualViewport;
-      if (!vv) return 0;
+      if (!vv || !modal.classList.contains('active')) return;
       const layoutH = document.documentElement.clientHeight || window.innerHeight;
-      return Math.max(0, Math.round(layoutH - vv.height - vv.offsetTop));
+      const kb = Math.max(0, Math.round(layoutH - vv.height - vv.offsetTop));
+      card.style.setProperty('--kb', kb + 'px');
     }
     if (window.visualViewport) {
       let kbRaf = 0;
       const onViewport = () => {
-        if (kbRaf) return;
-        kbRaf = requestAnimationFrame(() => {
-          kbRaf = 0;
-          if (!modal.classList.contains('active') || isSubmitted || !isPhone()) return;
-          const c = measureKb();
-          // clavier sorti : on se cale dessus et on retient sa hauteur.
-          // Clavier rentré (bouton « OK ») : la carte ne bouge pas, prête à resservir.
-          if (c > 80) {
-            if (Math.abs(c - kbNow) > 2) setKb(c);
-            try { localStorage.setItem(kbKey(), String(c)); } catch (_) {}
-          }
-        });
+        if (!kbRaf) kbRaf = requestAnimationFrame(() => { kbRaf = 0; updateKb(); });
       };
       window.visualViewport.addEventListener('resize', onViewport);
       window.visualViewport.addEventListener('scroll', onViewport);
@@ -1201,29 +1155,15 @@
       if (!e.target.closest('input, textarea, select, a')) e.preventDefault();
     });
 
-    let closeTimer = 0;
     function closeModal() {
       if (!modal.classList.contains('active')) return;
-      // clavier et carte redescendent ensemble (même rythme)
-      modal.classList.add('closing');
-      if (document.activeElement && modal.contains(document.activeElement)) document.activeElement.blur();
+      // la carte s'efface sur place ; elle ne suit plus le clavier qui se range
       modal.classList.remove('active');
+      if (document.activeElement && modal.contains(document.activeElement)) document.activeElement.blur();
       document.documentElement.classList.remove('modal-open');
       modal.setAttribute('aria-hidden', 'true');
       isBackdropClick = false;
-      clearTimeout(closeTimer);
-      // la page n'est libérée qu'une fois l'animation finie (aucun à-coup pendant)
-      closeTimer = setTimeout(() => {
-        resetCardInstantly();
-        unlockScroll();
-      }, 420);
-    }
-    // Retour invisible à la position de départ, sans animation
-    function resetCardInstantly() {
-      card.style.transition = 'none';
-      modal.classList.remove('closing');
-      void card.offsetHeight;
-      card.style.transition = '';
+      unlockScroll();
     }
 
     const btnClose = document.getElementById('modal-close');
@@ -1324,25 +1264,20 @@
       // Curseur dans le champ TOUT DE SUITE, pendant le tap : sur iPhone, Safari
       // n'ouvre le clavier que si le focus est donné pendant le geste lui-même
       // (un focus différé place le curseur mais laisse le clavier fermé).
-      // La carte est déjà posée à la hauteur du clavier : il vient se glisser dessous.
       try { handleInput.focus({ preventScroll: true }); } catch (_) { handleInput.focus(); }
       const len = handleInput.value.length;
       handleInput.setSelectionRange?.(len, len);
     };
 
     function showModal() {
-      clearTimeout(closeTimer);
-      if (modal.classList.contains('closing')) resetCardInstantly();
-      // Téléphone : la carte se place d'emblée au-dessus du clavier (ou en bas
-      // sur l'écran de confirmation, où il n'y a rien à écrire)
-      card.classList.toggle('no-kb', isSubmitted);
-      if (isPhone() && !isSubmitted) setKb(Math.max(kbEstimate(), measureKb() > 80 ? measureKb() : 0));
+      card.style.setProperty('--kb', '0px');
       // Le style de départ est appliqué avant d'ajouter « active » : la
       // transition part toujours de la bonne position, dès la 1re image
       void card.offsetHeight;
       lockScroll();
       modal.classList.add('active');
       modal.setAttribute('aria-hidden', 'false');
+      updateKb();                                        // clavier déjà ouvert ? on se place au-dessus
       // le fond animé (grain, reflets) se met en pause derrière le voile
       document.documentElement.classList.add('modal-open');
     }

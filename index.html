@@ -209,7 +209,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="cover_subtil_sm.jpg">
 
-  <link rel="stylesheet" href="home.css?v=20261201p">
+  <link rel="stylesheet" href="home.css?v=20261202n">
   <!-- Lueur du fond, grain et ombres tramées : communs à toutes les pages -->
   <link rel="stylesheet" href="ambient.css?v=20261201d">
 </head>
@@ -220,39 +220,30 @@
     <div class="bg-blur-orb" id="ambient-orb"></div>
   </div>
   <div class="bg-noise" aria-hidden="true"></div>
-  <script src="ambient.js?v=20261201d"></script>
+  <script src="ambient.js?v=20261201e"></script>
 
 
 
   <main class="page-main">
-    <!-- Logotype : le nom de l'artiste, visible dès l'arrivée (titre principal de la page) -->
-    <header class="home-brand">
-      <h1 class="brand-wordmark brand-logo"><span class="sr-only">MERILIA</span></h1>
-    </header>
     <!-- ============================================
-         HERO SECTION - DERNIÈRE SORTIE (FEATURED)
+         HERO PLEIN ÉCRAN : logo, titre mis en avant, compte à rebours
          ============================================ -->
-    <section class="hero-section" id="hero" aria-label="Sortie musicale">
-      <div class="hero-info hero-card">
-        <div class="hero-badge" id="hero-badge">
-          <span class="badge-dot"></span>
-          <span id="hero-badge-text">NOUVEAU SINGLE</span>
-        </div>
-
-        <!-- Petite pochette carrée, calée sur la hauteur du titre + date, l'ensemble centré -->
-        <div class="hero-head">
-          <div class="hero-artwork-frame" id="hero-art-frame" aria-hidden="true">
-            <div class="hero-artwork-clip">
-              <img src="cover_subtil_sm.jpg" data-full="cover_subtil.jpg" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0){this.src=this.dataset.full}" alt="Pochette MERILIA" class="hero-artwork-img" id="hero-cover-img">
-            </div>
-          </div>
-          <div class="hero-head-text">
-            <h2 class="hero-track-title" id="hero-title">SUBTIL</h2>
-            <p class="hero-meta-sub" id="hero-meta">Nouveau single disponible</p>
+    <section class="hero" id="hero" aria-label="Sortie musicale">
+      <div class="hero-inner" id="hero-inner">
+        <!-- Décor centré sur le logo : la pochette en lueur diffuse (sa couleur teinte le fond) -->
+        <div class="hero-stage" aria-hidden="true">
+          <div class="hero-cover-glow">
+            <img src="cover_subtil_sm.jpg" data-full="cover_subtil.jpg" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0){this.src=this.dataset.full}" alt="" class="hero-artwork-img" id="hero-cover-img">
           </div>
         </div>
 
-        <!-- Mini compte à rebours avant la sortie (rempli par le script) -->
+        <!-- Logotype : le nom de l'artiste (titre principal de la page) -->
+        <h1 class="brand-wordmark brand-logo hero-logo"><span class="sr-only">MERILIA</span></h1>
+
+        <h2 class="hero-track-title" id="hero-title">SUBTIL</h2>
+        <p class="hero-meta-sub" id="hero-meta">Nouveau single disponible</p>
+
+        <!-- Compte à rebours avant la sortie (rempli par le script) -->
         <div class="hero-countdown" id="hero-countdown" aria-live="off" hidden></div>
 
         <button type="button" class="hero-cta-btn" id="hero-cta-btn">
@@ -266,11 +257,16 @@
     </section>
 
     <!-- Séparateur de section -->
-    <div class="section-divider">
-      <div class="divider-line"></div>
-      <span class="divider-title">DISCOGRAPHIE</span>
-      <div class="divider-line"></div>
-    </div>
+    <!-- Début de la discographie : visible en bas de l'écran d'accueil, il invite à descendre -->
+    <!-- Toute la zone (traits, mot et flèches) est cliquable -->
+    <a class="disco-intro" id="disco-intro" href="#musique" aria-label="Descendre vers la discographie">
+      <span class="section-divider" id="disco-divider">
+        <span class="divider-line"></span>
+        <span class="divider-title">DISCOGRAPHIE</span>
+        <span class="divider-line"></span>
+      </span>
+      <span class="disco-hint" aria-hidden="true"><i></i><i></i></span>
+    </a>
 
     <!-- ============================================
          DISCOGRAPHIE SECTION (COMPACTE & SCALABLE)
@@ -362,8 +358,6 @@
       M.setCover(heroCover, featured);
       heroCover.alt = `${M.artist} - ${featured.title}`;
       // Une seule mention « pre-save » (le bouton) ; le reste dit ce qui manque : la date
-      document.getElementById('hero-badge-text').textContent = released ? 'NOUVEAU SINGLE' : 'PROCHAIN SINGLE';
-      // pochette un peu plus grande avant la sortie, comme sur la page du titre
       document.documentElement.classList.toggle('hero-upcoming', !released);
       const dateLabel = M.releaseDateLabel(featured);
       document.getElementById('hero-meta').textContent = released
@@ -371,41 +365,57 @@
         : `Sortie le ${dateLabel}`;
       document.getElementById('hero-cta-text').textContent = released ? 'ÉCOUTER' : 'PRE-SAVE';
 
-      // Mini compte à rebours (jours · heures · minutes), mis à jour chaque minute
+      // Compte à rebours (jours · heures · minutes · secondes) : chaque chiffre
+      // qui change roule vers le haut, façon compteur mécanique (transform +
+      // opacity uniquement : fluide)
       if (!released) {
         const cd = document.getElementById('hero-countdown');
-        // même style que le compte à rebours de la page du titre, en plus petit
-        const LABELS = { d: 'Jours', h: 'Heures', m: 'Minutes' };
+        const LABELS = { d: 'Jours', h: 'Heures', m: 'Min', s: 'Sec' };
         cd.innerHTML = Object.keys(LABELS).map((k, i) => `
-          ${i ? '<span class="hc-sep" aria-hidden="true">:</span>' : ''}
-          <span class="hc-unit">
-            <span class="hc-box"><span class="hc-val" data-k="${k}">--</span></span>
-            <span class="hc-label">${LABELS[k]}</span>
+          ${i ? '<span class="hx-sep" aria-hidden="true"><i></i><i></i></span>' : ''}
+          <span class="hx-unit">
+            <span class="cd-box hx-box"><span class="hx-digits" data-k="${k}"><span class="hx-slot"></span><span class="hx-slot"></span></span></span>
+            <span class="hx-label">${LABELS[k]}</span>
           </span>`).join('');
-        const vals = {}, prev = {};
-        cd.querySelectorAll('.hc-val').forEach(el => { vals[el.dataset.k] = el; });
-        let timer = 0;
+        const slots = {};
+        cd.querySelectorAll('.hx-digits').forEach(el => { slots[el.dataset.k] = [...el.children]; });
+        const shown = {};
+        const setDigit = (slot, ch, animate) => {
+          const old = slot.lastElementChild;
+          if (old && old.textContent === ch) return;
+          const n = document.createElement('span');
+          n.className = 'hx-d';
+          n.textContent = ch;
+          if (animate && old) {
+            n.classList.add('in');
+            old.classList.add('out');
+            old.addEventListener('animationend', () => old.remove(), { once: true });
+            setTimeout(() => old.remove(), 900);        // filet de sécurité (onglet en arrière-plan)
+          } else if (old) old.remove();
+          slot.appendChild(n);
+        };
+        let timer = 0, first = true;
         const tick = () => {
           const diff = M.releaseTime(featured) - Date.now();
           if (diff <= 0) { cd.hidden = true; clearInterval(timer); return; }
           const now = {
             d: String(Math.floor(diff / 864e5)).padStart(2, '0'),
             h: String(Math.floor(diff % 864e5 / 36e5)).padStart(2, '0'),
-            m: String(Math.floor(diff % 36e5 / 6e4)).padStart(2, '0')
+            m: String(Math.floor(diff % 36e5 / 6e4)).padStart(2, '0'),
+            s: String(Math.floor(diff % 6e4 / 1e3)).padStart(2, '0')
           };
           for (const k in now) {
-            if (now[k] === prev[k]) continue;
-            vals[k].textContent = now[k];
-            vals[k].classList.remove('tick');
-            void vals[k].offsetWidth;
-            vals[k].classList.add('tick');
-            prev[k] = now[k];
+            if (now[k] === shown[k]) continue;
+            [...now[k]].forEach((ch, i) => setDigit(slots[k][i], ch, !first && !document.hidden));
+            shown[k] = now[k];
           }
+          first = false;
           cd.setAttribute('aria-label', `Sortie dans ${+now.d} jours, ${+now.h} heures et ${+now.m} minutes`);
           cd.hidden = false;
         };
         tick();
-        timer = setInterval(tick, 1000);
+        // calé sur le changement de seconde
+        setTimeout(() => { tick(); timer = setInterval(tick, 1000); }, 1000 - (Date.now() % 1000) + 15);
       }
 
       const triggerFeatured = (e) => {
@@ -421,35 +431,46 @@
 
       heroCtaBtn.addEventListener('click', triggerFeatured);
 
-      // Téléphone : la grande pochette ronde est cliquable, comme à l'origine
-      // (avant la sortie, elle mène à la page du morceau et son compte à rebours).
-      // Ordinateur : petite pochette décorative (non cliquable, cf. home.css).
-      const heroArtFrame = document.getElementById('hero-art-frame');
-      const phone = window.matchMedia('(max-width: 600px)');
-      const goToFeaturedPage = (e) => {
+      // Hero : au défilement, le contenu remonte un peu moins vite que la page
+      // et s'estompe (profondeur) ; une seule écriture par image, et seulement
+      // tant que le hero est à l'écran
+      const heroInner = document.getElementById('hero-inner');
+      const heroEl = document.getElementById('hero');
+      if (heroInner && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let raf = 0;
+        const onScroll = () => {
+          if (raf) return;
+          raf = requestAnimationFrame(() => {
+            raf = 0;
+            const h = heroEl.offsetHeight || window.innerHeight;
+            const y = Math.min(window.scrollY, h);
+            const k = y / h;
+            heroInner.style.transform = y > 0 ? `translate3d(0, ${(y * 0.28).toFixed(1)}px, 0)` : '';
+            heroInner.style.opacity = y > 0 ? String(Math.max(0, 1 - k * 1.35).toFixed(3)) : '';
+          });
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+      }
+
+      // Passage vers la discographie : les flèches disparaissent dès qu'on a
+      // défilé, et les traits autour de « DISCOGRAPHIE » s'affirment un peu.
+      // Un tap sur les flèches ou sur « DISCOGRAPHIE » descend jusqu'aux titres en
+      // laissant au-dessus du mot le même espace qu'entre le mot et les pochettes.
+      const root = document.documentElement;
+      const discoDivider = document.getElementById('disco-divider');
+      const discoIntro = document.getElementById('disco-intro');
+      const syncScrolled = () => root.classList.toggle('home-scrolled', window.scrollY > 24);
+      syncScrolled();
+      window.addEventListener('scroll', syncScrolled, { passive: true });
+      const goToDisco = (e) => {
         e.preventDefault();
-        (window.meriliaGo || (u => { window.location.href = u; }))(M.pageUrl(featured));
+        const title = discoDivider.querySelector('.divider-title').getBoundingClientRect();
+        const firstCard = grid.firstElementChild;
+        const gap = firstCard ? firstCard.getBoundingClientRect().top - title.bottom : 24;
+        const top = title.top + window.scrollY - gap;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
       };
-      const triggerFrame = released ? triggerFeatured : goToFeaturedPage;
-      const syncFrameRole = () => {
-        if (phone.matches) {
-          heroArtFrame.setAttribute('role', 'button');
-          heroArtFrame.tabIndex = 0;
-          heroArtFrame.removeAttribute('aria-hidden');
-          heroArtFrame.setAttribute('aria-label', released ? 'Écouter le morceau' : `Voir la page de ${featured.title} et son compte à rebours`);
-        } else {
-          heroArtFrame.removeAttribute('role');
-          heroArtFrame.removeAttribute('tabindex');
-          heroArtFrame.removeAttribute('aria-label');
-          heroArtFrame.setAttribute('aria-hidden', 'true');
-        }
-      };
-      syncFrameRole();
-      phone.addEventListener?.('change', syncFrameRole);
-      heroArtFrame.addEventListener('click', (e) => { if (phone.matches) triggerFrame(e); });
-      heroArtFrame.addEventListener('keydown', (e) => {
-        if (phone.matches && (e.key === 'Enter' || e.key === ' ')) triggerFrame(e);
-      });
+      if (discoIntro && discoDivider) discoIntro.addEventListener('click', goToDisco);
 
       // Raccourcis 1-tap sous le bouton (même ouverture que la page du titre)
       const quickContainer = document.getElementById('hero-quick-links');
@@ -479,8 +500,12 @@
       // ─── DISCOGRAPHIE ───────────────────────────
       const grid = document.getElementById('releases-grid');
 
-      // Tous les titres, du plus récent au plus ancien : le prochain en « À venir »
-      const catalogueList = releases;
+      // D'abord les titres déjà sortis (du plus récent au plus ancien) : on vient
+      // ici pour écouter. Les titres à venir passent à la fin, en simple rappel.
+      const catalogueList = [
+        ...releases.filter(r => M.isReleased(r)),
+        ...releases.filter(r => !M.isReleased(r))
+      ];
 
       catalogueList.forEach((rel) => {
         const isOut = M.isReleased(rel);
@@ -561,7 +586,8 @@
 
       // Bio dynamique
       const bioEl = document.querySelector('.about-desc');
-      if (bioEl && M.config.bio) bioEl.textContent = M.config.bio;
+      // les deux derniers mots restent ensemble (jamais un mot seul sur la dernière ligne)
+      if (bioEl && M.config.bio) bioEl.textContent = M.config.bio.trim().replace(/\s+(\S+)$/, ' $1');
 
       // ─── MODALE D'ÉCOUTE (DRAWER) ───────────────
       const listenModal = document.getElementById('listen-modal');

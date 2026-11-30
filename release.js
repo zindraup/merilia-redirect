@@ -41,17 +41,20 @@
       <p class="track-title" id="track-title">${esc(rel.title)}</p>`;
 
     if (!released) {
+      // même style épuré que l'accueil : date en petites lettres, compte à rebours
+      // aux chiffres fins qui roulent (sans cases)
+      const date = M.releaseDateLabel(rel);
       return `
-        <div class="release-badge" id="release-badge"><span>PROCHAIN SINGLE</span></div>
+        <p class="release-kicker" id="release-badge"><span class="release-kicker-line"></span><span>PROCHAIN SINGLE</span><span class="release-kicker-line"></span></p>
         ${cover}
-        <p class="headline">DISPONIBLE DANS</p>
-        <div class="countdown" id="countdown" aria-live="polite">
+        <p class="headline headline-date">${date ? `SORTIE LE ${esc(date.toUpperCase())}` : 'BIENTÔT DISPONIBLE'}</p>
+        <div class="countdown hx-countdown" id="countdown" aria-live="off">
           ${['d', 'h', 'm', 's'].map((k, i) => `
-            ${i ? '<span class="cd-sep">:</span>' : ''}
-            <div class="cd-unit">
-              <div class="cd-box"><span class="cd-val" id="cd-${k}">--</span></div>
-              <span class="cd-label">${{ d: 'Jours', h: 'Heures', m: 'Minutes', s: 'Secondes' }[k]}</span>
-            </div>`).join('')}
+            ${i ? '<span class="hx-sep" aria-hidden="true"><i></i><i></i></span>' : ''}
+            <span class="hx-unit">
+              <span class="cd-box hx-box"><span class="hx-digits" id="cd-${k}"><span class="hx-slot"></span><span class="hx-slot"></span></span></span>
+              <span class="hx-label">${{ d: 'Jours', h: 'Heures', m: 'Min', s: 'Sec' }[k]}</span>
+            </span>`).join('')}
         </div>
         <div class="cta-wrap">
           <button class="cta-btn" id="cta-btn" type="button">
@@ -595,11 +598,32 @@
   // la police peut finir de charger après le premier calcul
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateActionVisibility());
 
+  // Compte à rebours : chaque chiffre qui change roule vers le haut (comme l'accueil)
   function startCountdown(rel) {
     const target = M.releaseTime(rel);
-    const els = { d: 'cd-d', h: 'cd-h', m: 'cd-m', s: 'cd-s' };
-    Object.keys(els).forEach(k => { els[k] = document.getElementById(els[k]); });
-    const prev = {};
+    const slots = {};
+    ['d', 'h', 'm', 's'].forEach(k => {
+      const el = document.getElementById('cd-' + k);
+      slots[k] = el ? [...el.children] : [];
+    });
+    const cd = document.getElementById('countdown');
+    const shown = {};
+    let first = true;
+    const setDigit = (slot, ch, animate) => {
+      if (!slot) return;
+      const old = slot.lastElementChild;
+      if (old && old.textContent === ch) return;
+      const n = document.createElement('span');
+      n.className = 'hx-d';
+      n.textContent = ch;
+      if (animate && old) {
+        n.classList.add('in');
+        old.classList.add('out');
+        old.addEventListener('animationend', () => old.remove(), { once: true });
+        setTimeout(() => old.remove(), 900);           // filet de sécurité (onglet en arrière-plan)
+      } else if (old) old.remove();
+      slot.appendChild(n);
+    };
 
     function tick() {
       const diff = target - Date.now();
@@ -615,18 +639,18 @@
         s: String(Math.floor((diff % 6e4) / 1e3)).padStart(2, '0')
       };
       for (const k in vals) {
-        if (vals[k] !== prev[k]) {
-          els[k].textContent = vals[k];
-          els[k].classList.remove('tick');
-          void els[k].offsetWidth;
-          els[k].classList.add('tick');
-          prev[k] = vals[k];
-        }
+        if (vals[k] === shown[k]) continue;
+        [...vals[k]].forEach((ch, i) => setDigit(slots[k][i], ch, !first && !document.hidden));
+        shown[k] = vals[k];
       }
+      first = false;
+      if (cd) cd.setAttribute('aria-label', `Sortie dans ${+vals.d} jours, ${+vals.h} heures et ${+vals.m} minutes`);
     }
 
     tick();
-    countdownTimer = setInterval(tick, 1000);
+    // calé sur le changement de seconde
+    clearInterval(countdownTimer);
+    countdownTimer = setTimeout(() => { tick(); countdownTimer = setInterval(tick, 1000); }, 1000 - (Date.now() % 1000) + 15);
   }
 
   function bindPreSave(rel) {

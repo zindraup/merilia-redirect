@@ -1116,8 +1116,8 @@ body {
 }
 
 /* Pochette de l'accueil : même taille que sur les pages des titres */
-:root { --hero-cover: clamp(140px, 36vw, 160px); }
-:root.hero-upcoming { --hero-cover: clamp(140px, 36vw, 170px); }
+:root { --hero-cover: clamp(105px, 27vw, 120px); }   /* 75 % de l'ancienne taille (140–160 px) */
+:root.hero-upcoming { --hero-cover: clamp(105px, 27vw, 128px); }
 
 /* Logo MERILIA en chrome 3D (logo-merilia-3d.png, rendu à l'avance : biseau,
    reflets métal, tranche et ombre — les craquelures restent ajourées).
@@ -1367,99 +1367,353 @@ body {
 }
 
 /* ===================================================
-   HAUT DE LA HOME
-   - Téléphone : version d'origine (grande pochette ronde cliquable, puis
-     badge, titre, date, compte à rebours et bouton, le tout centré).
-   - Ordinateur : encart compact ; badge au-dessus, petite pochette ronde
-     décorative calée sur la hauteur du titre + date, à leur gauche.
+   HERO PLEIN ÉCRAN
+   Logo MERILIA, titre chromé, compte à rebours aux chiffres qui roulent, bouton, et une
+   invitation à descendre vers la discographie.
+   Animations : transform et opacity uniquement (fluides sur téléphone).
    =================================================== */
+.hero {
+  position: relative;
+  /* pleine largeur d'écran, même dans la colonne centrale de la page */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  /* un peu moins haut que l'écran : seuls « DISCOGRAPHIE » et les flèches
+     (70 px) dépassent en bas, les pochettes commencent juste sous l'écran */
+  min-height: calc(100vh - 70px);
+  min-height: calc(100svh - 70px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* même marge en haut et en bas : le bloc est pile au centre de l'écran d'accueil */
+  padding: calc(env(safe-area-inset-top, 0px) + 32px) 20px 32px;
+  text-align: center;
+  isolation: isolate;
+}
+
+/* ── Décor ───────────────────────────────────────── */
+/* Le décor est dans le bloc du hero : il reste centré sur le logo quelle que
+   soit la hauteur de l'écran (la zone du hero le coupe sur les bords) */
+.hero-stage {
+  position: absolute;
+  left: 50%;
+  top: var(--logo-cy);
+  width: 0;
+  height: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* la pochette du single, réduite à une lueur diffuse (sa couleur teinte le fond) */
+.hero-cover-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(110vw, 820px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  opacity: 0.32;
+  filter: blur(70px) saturate(1.4);
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 30%, transparent 100%);
+}
+.hero-cover-glow img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── Contenu ─────────────────────────────────────── */
+.hero-inner {
+  --hs: 1;                           /* échelle du contenu (1,2 sur ordinateur) */
+  --logo-w: calc(min(64vw, 400px) * var(--hs));
+  --logo-cy: calc(var(--logo-w) * 0.185);   /* centre vertical du logo */
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 620px;
+  will-change: transform, opacity;
+}
+
+@keyframes heroIn {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* le logo, en grand : c'est le cœur de la page */
+.brand-logo.hero-logo {
+  width: var(--logo-w);
+  /* la pointe du logo touche presque le haut de l'image : on garde de l'air
+     au-dessus ; sous les lettres, l'image a une marge transparente qu'on rattrape */
+  margin: 0 auto calc(var(--logo-w) * -0.02);
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.7)) drop-shadow(0 6px 26px rgba(0, 0, 0, 0.85));
+  animation: heroLogoIn 1.5s cubic-bezier(0.16, 1, 0.3, 1) .15s both;
+}
+@keyframes heroLogoIn {
+  from { opacity: 0; transform: scale(0.9) translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+.hero .hero-track-title {
+  font-size: calc(clamp(15px, 4.1vw, 20px) * var(--hs));
+  font-weight: 700;
+  letter-spacing: 0.62em;
+  padding-left: 0.62em;
+  margin: calc(8px * var(--hs)) 0 calc(8px * var(--hs));
+  animation: heroIn 1s .45s both, chromeShift 8s ease-in-out infinite;
+}
+
+.hero .hero-meta-sub {
+  font-size: calc(9.5px * var(--hs));
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  text-transform: uppercase;
+  color: var(--t3);
+  margin: 0 0 calc(32px * var(--hs));
+  animation: heroIn 1s .55s both;
+}
+
+/* ── Compte à rebours ────────────────────────────── */
+.hero .hero-countdown {
+  --hx-size: calc(clamp(30px, 8.6vw, 46px) * var(--hs));
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: calc(clamp(6px, 2.2vw, 14px) * var(--hs));
+  margin: 0 0 calc(36px * var(--hs));
+  animation: heroIn 1s .65s both;
+}
+.hero .hero-countdown[hidden] {
+  display: none;
+}
+.hx-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(8px * var(--hs));
+}
+.hx-digits {
+  display: flex;
+  font-size: var(--hx-size);
+  font-weight: 200;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.hx-slot {
+  position: relative;
+  display: block;
+  width: 0.62em;
+  height: 1.1em;
+  overflow: hidden;
+}
+.hx-d {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  background: linear-gradient(180deg, #ffffff 0%, #e6e6f0 40%, #8b8b9a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  will-change: transform, opacity;
+}
+.hx-d.in  { animation: hxIn .62s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+.hx-d.out { animation: hxOut .62s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+@keyframes hxIn  { from { transform: translate3d(0, 85%, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hxOut { from { transform: none; opacity: 1; } to { transform: translate3d(0, -85%, 0); opacity: 0; } }
+
+.hx-label {
+  font-size: calc(8px * var(--hs));
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+/* séparateur : deux points qui battent la seconde */
+.hx-sep {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--hx-size) * 0.2);
+  height: calc(var(--hx-size) * 1.1);
+}
+.hx-sep i {
+  width: calc(2.5px * var(--hs));
+  height: calc(2.5px * var(--hs));
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  animation: hxBeat 1s ease-in-out infinite;
+}
+@keyframes hxBeat {
+  0%, 100% { opacity: 0.25; }
+  50%      { opacity: 0.85; }
+}
+
+/* ── Bouton ──────────────────────────────────────── */
+.hero .hero-cta-btn {
+  width: calc(min(60vw, 230px) * var(--hs));
+  max-width: none;
+  height: calc(46px * var(--hs));
+  font-size: calc(11px * var(--hs));
+  letter-spacing: 0.22em;
+  animation: heroIn 1s .8s both, chromeBtn 6s ease-in-out infinite;
+}
+.hero .hero-quick-platforms {
+  animation: heroIn 1s .9s both;
+}
+
+/* ── Passage vers la discographie ────────────────── */
+/* Le haut de la discographie (titre + invitation) dépasse en bas de l'écran
+   d'accueil ; au défilement, le contenu du hero glisse derrière cette limite
+   (overflow) : il ne passe jamais par-dessus les titres. */
+.hero {
+  overflow: hidden;
+}
+/* grande zone cliquable : toute la largeur du séparateur, avec de la marge
+   au-dessus et au-dessous du mot et des flèches */
+.disco-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 600px;
+  padding: 6px 0 14px;
+  margin: 0 0 6px;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.disco-intro .section-divider {
+  margin: 0 0 10px;
+}
+.disco-hint {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 6px 16px 0;
+  animation: fadeInUp .8s .9s both;
+}
+/* double chevron qui descend en vague : on comprend qu'il y a la suite en dessous */
+.disco-hint i {
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-right: 2px solid rgba(255, 255, 255, 0.75);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.75);
+  animation: discoCue 1.6s ease-in-out infinite;
+}
+.disco-hint i + i {
+  animation-delay: .18s;
+}
+/* Une fois qu'on a défilé : plus de flèches, traits de « DISCOGRAPHIE » plus visibles */
+/* (filtre plutôt qu'opacité : l'opacité est déjà pilotée par les animations des flèches) */
+.disco-hint {
+  transition: filter .35s ease;
+}
+.home-scrolled .disco-hint {
+  filter: opacity(0);
+  pointer-events: none;
+}
+.disco-intro .divider-line {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  opacity: 0.36;                     /* même rendu qu'avant au repos (≈ 12 % de blanc) */
+  transition: opacity .5s ease;
+}
+.home-scrolled .disco-intro .divider-line {
+  opacity: 1;
+}
+
+@keyframes discoCue {
+  0%, 100% { transform: translate3d(0, -3px, 0) rotate(45deg); opacity: 0.2; }
+  50%      { transform: translate3d(0, 4px, 0) rotate(45deg); opacity: 1; }
+}
+
+/* Téléphone : compte à rebours 15 % plus petit */
 @media (max-width: 600px) {
-  /* les blocs de la version ordinateur s'effacent : leurs éléments
-     reprennent leur place d'origine dans la colonne */
-  .hero-head,
-  .hero-head-text {
-    display: contents;
-  }
-  .hero-head .hero-artwork-frame {
-    order: -1;                                /* la pochette en premier, comme avant */
+  .hero .hero-countdown {
+    --hx-size: calc(clamp(30px, 8.6vw, 46px) * 0.85);
+    gap: calc(clamp(6px, 2.2vw, 14px) * 0.85);
   }
 }
 
+/* Ordinateur : tout le contenu du hero 20 % plus grand (mêmes proportions) ;
+   le bloc est légèrement remonté (centre à ≈ 43 % de la hauteur de l'écran) */
 @media (min-width: 601px) {
-  .hero-head {
-    /* taille du titre ; la pochette va du haut des majuscules du titre
-       (0,146 × sa taille sous le haut de sa ligne) jusqu'à la ligne de base de la
-       date (3,4 px au-dessus du bas de sa ligne) */
-    --title-fs: clamp(26px, 6.5vw, 36px);
-    --cover-top: calc(var(--title-fs) * 0.146);
-    --head-h: calc(var(--title-fs) * 1.1 + 2px + 13px * 1.3 - var(--cover-top) - 3.4px);
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 12px;
-    max-width: 100%;
-    margin-bottom: 18px;
+  .hero-inner {
+    --hs: 1.2;
+    max-width: 744px;
   }
-
-  /* calée sur le texte : du haut de « SUBTIL » au bas de la date ; décorative */
-  .hero-head .hero-artwork-frame {
-    width: var(--head-h);
-    height: var(--head-h);
-    flex: 0 0 auto;
-    margin: var(--cover-top) 0 0;
-    padding: 1.5px;
-    border-radius: 50%;
-    cursor: default;
-    pointer-events: none;
-  }
-  .hero-head .hero-artwork-clip {
-    border-radius: 50%;
-  }
-
-  .hero-head-text {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    text-align: left;
-    min-width: 0;
-  }
-  .hero-head-text .hero-track-title {
-    margin-bottom: 2px;
-  }
-  .hero-head-text .hero-meta-sub {
-    margin-bottom: 0;
-    line-height: 1.3;
-  }
-
-  /* Encart : même matière que les cartes de la discographie, centré */
-  .hero-section .hero-card {
-    width: min(100%, 300px);
-    padding: 20px 20px 22px;
-    background: rgb(13, 13, 15);
-    border: 1px solid var(--card-border);
-    border-radius: 22px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 35px rgba(200, 200, 230, 0.1);
-    animation: fadeInUp .8s .15s both;
-  }
-  .hero-card .hero-countdown {
-    margin-bottom: 16px;
-  }
-  .hero-card .hero-cta-btn {
-    max-width: none;
-    height: 46px;
+  .hero {
+    padding-bottom: calc(32px + 4vh);
+    padding-bottom: calc(32px + 4svh);
   }
 }
 
-/* Téléphone : pas d'encart, donc pas de son ombre tramée non plus */
+@media (prefers-reduced-motion: reduce) {
+  .hx-sep i, .disco-hint i { animation: none; }
+  .hx-d.in, .hx-d.out { animation-duration: .01s; }
+}
+
+/* Bio : lignes équilibrées, pas de mot isolé sur la dernière ligne
+   (sur téléphone le texte dépasse 6 lignes : « pretty » évite la fin trop courte) */
+.about-desc {
+  text-wrap: balance;
+}
 @media (max-width: 600px) {
-  .hero-card.has-aura::before,
-  .hero-card.has-aura::after {
-    display: none;
+  .about-desc {
+    text-wrap: pretty;
   }
 }
+
+/* Compte à rebours de l'accueil : mêmes cases et mêmes chiffres que les pages
+   des titres (argent uni, fins, qui roulent) ; tout suit l'échelle --hs */
+.hero .hero-countdown {
+  gap: calc(6px * var(--hs));
+}
+.hero .hx-box {
+  width: calc(clamp(58px, 15.5vw, 76px) * var(--hs));
+  height: calc(clamp(68px, 18.5vw, 86px) * var(--hs));
+  /* comme les cases des pages des titres : couleur de ce qu'il y a derrière
+     + 3 % de blanc (ambient.js), filet et reflet discrets */
+  background: var(--live-bg, rgb(17, 17, 19));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: calc(16px * var(--hs));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.hero .hx-digits {
+  font-size: calc(clamp(26px, 7.5vw, 36px) * var(--hs));
+  font-weight: 320;
+  letter-spacing: -0.02em;
+}
+.hero .hx-d {
+  background: none;
+  color: var(--silver-bright);
+  -webkit-text-fill-color: var(--silver-bright);
+}
+.hero .hx-sep {
+  height: calc(clamp(68px, 18.5vw, 86px) * var(--hs));
+}
 @media (min-width: 601px) {
-  .hero-card .hero-quick-platforms:empty {
-    display: none;
+  .hero .hx-box {
+    width: calc(76px * var(--hs));
+    height: calc(86px * var(--hs));
+  }
+  .hero .hx-sep {
+    height: calc(86px * var(--hs));
   }
 }

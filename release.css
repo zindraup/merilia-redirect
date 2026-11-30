@@ -1634,3 +1634,207 @@ body {
   width: 40px;
   height: 40px;
 }
+
+
+/* ===================================================
+   STYLE ÉPURÉ (comme l'accueil) : titre chromé espacé, date en petites
+   lettres, compte à rebours aux chiffres fins qui roulent, bouton compact.
+   Animations : transform et opacity uniquement.
+   =================================================== */
+/* Titre : même typographie et affichage qu'en ligne (règles .track-title d'origine) */
+
+#release-root .headline {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  color: var(--t3);
+  margin-bottom: 32px;
+}
+#release-root.is-upcoming .track-title {
+  margin-bottom: 12px;
+}
+
+.hx-countdown {
+  --hx-size: calc(clamp(30px, 8.6vw, 46px) * 0.85);
+  gap: calc(clamp(6px, 2.2vw, 14px) * 0.85);
+  margin-bottom: 36px;
+}
+.hx-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.hx-digits {
+  display: flex;
+  font-size: var(--hx-size);
+  font-weight: 200;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.hx-slot {
+  position: relative;
+  display: block;
+  width: 0.62em;
+  height: 1.1em;
+  overflow: hidden;
+}
+.hx-d {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4fa 45%, #c9c9d6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  will-change: transform, opacity;
+}
+.hx-countdown .hx-digits {
+  font-weight: 300;
+}
+.hx-d.in  { animation: hxIn .62s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+.hx-d.out { animation: hxOut .62s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+@keyframes hxIn  { from { transform: translate3d(0, 85%, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hxOut { from { transform: none; opacity: 1; } to { transform: translate3d(0, -85%, 0); opacity: 0; } }
+.hx-label {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+.hx-sep {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--hx-size) * 0.2);
+  height: calc(var(--hx-size) * 1.1);
+}
+.hx-sep i {
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  animation: hxBeat 1s ease-in-out infinite;
+}
+@keyframes hxBeat {
+  0%, 100% { opacity: 0.25; }
+  50%      { opacity: 0.85; }
+}
+
+/* bouton compact, lettres espacées */
+#release-root .cta-wrap .cta-btn {
+  width: auto;
+  max-width: 100%;
+  height: 46px;
+  padding: 0 28px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  gap: 9px;
+}
+#release-root .cta-wrap .cta-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Ordinateur : 20 % plus grand, comme l'accueil */
+@media (min-width: 601px) {
+  #release-root .headline { font-size: 11.4px; }
+  .hx-countdown {
+    --hx-size: calc(clamp(30px, 8.6vw, 46px) * 1.2);
+    gap: calc(clamp(6px, 2.2vw, 14px) * 1.2);
+  }
+  .hx-label { font-size: 9.6px; }
+  #release-root .cta-wrap .cta-btn { height: 55px; font-size: 13px; padding: 0 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hx-sep i { animation: none; }
+  .hx-d.in, .hx-d.out { animation-duration: .01s; }
+}
+
+
+/* « PROCHAIN SINGLE » entre deux traits fins (même style que la première
+   version de l'accueil) */
+.release-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 0 0 24px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgba(235, 235, 245, 0.575);  /* 15 % plus clair */
+  animation: fadeIn .8s .1s both;
+}
+.release-kicker-line {
+  width: 26px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.32));
+}
+.release-kicker-line:last-child {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+  margin-left: -0.42em; /* compense l'espacement après la dernière lettre */
+}
+
+/* Compte à rebours en cases : la case d'origine, les chiffres fins qui roulent dedans */
+.hx-countdown .hx-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hx-countdown .hx-sep {
+  height: clamp(72px, 20vw, 86px);   /* points centrés sur la hauteur des cases */
+}
+@media (min-width: 601px) {
+  .hx-countdown .hx-box {
+    width: 96px;
+    height: 100px;
+  }
+  .hx-countdown .hx-sep {
+    height: 100px;
+  }
+}
+
+/* Chiffres : même typographie qu'à l'origine (gras, argent uni), dans les cases
+   d'origine ; ils roulent toujours. Cases un peu plus étroites sur téléphone
+   pour laisser de l'air sur les côtés. */
+.hx-countdown {
+  gap: 6px;
+}
+.hx-countdown .hx-digits {
+  font-size: clamp(26px, 7.5vw, 36px);
+  font-weight: 320;                 /* 2,5 × moins épais que l'origine (800) */
+  letter-spacing: -0.02em;
+}
+.hx-countdown .hx-d {
+  background: none;
+  color: var(--silver-bright);
+  -webkit-text-fill-color: var(--silver-bright);
+}
+.hx-countdown .hx-box {
+  width: clamp(58px, 15.5vw, 76px);
+  height: clamp(68px, 18.5vw, 86px);
+}
+.hx-countdown .hx-sep {
+  height: clamp(68px, 18.5vw, 86px);
+}
+@media (min-width: 601px) {
+  .hx-countdown {
+    gap: 8px;
+  }
+  .hx-countdown .hx-box {
+    width: 76px;
+    height: 86px;
+  }
+  .hx-countdown .hx-sep {
+    height: 86px;
+  }
+}

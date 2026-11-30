@@ -1898,7 +1898,7 @@ body {
 /* Titres des cartes : même reflet argenté qui défile que le titre de l'accueil */
 .prev-title,
 .promo-title {
-  background: linear-gradient(135deg, #888 0%, var(--silver-bright) 35%, #fff 50%, var(--silver-bright) 65%, #888 100%);
+  background: linear-gradient(135deg, #b8b8c2 0%, var(--silver-bright) 35%, #fff 50%, var(--silver-bright) 65%, #b8b8c2 100%);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -1907,4 +1907,40 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .release-card-title, .prev-title, .promo-title { animation: none; }
+}
+
+/* Cartes : étiquette (SINGLE…) et titre de même famille d'épaisseur */
+.prev-tag,
+.promo-tag {
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+.prev-title,
+.promo-title {
+  font-weight: 640;
+}
+
+/* Bouton « PAGE ↗ » des cartes : discret (l'essentiel, c'est le titre et les plateformes) */
+.prev-action-btn,
+.promo-btn {
+  min-height: 32px;
+  padding: 0 12px;
+  gap: 5px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--t3);
+}
+.prev-action-btn svg {
+  width: 10px;
+  height: 10px;
+  opacity: 0.8;
+}
+
+/* Titre en haut de page : espacement des lettres 30 % plus serré (0,34 → 0,238 em) */
+.track-title {
+  letter-spacing: 0.238em;
+  padding-left: 0.238em;
 }

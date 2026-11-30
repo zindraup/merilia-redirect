@@ -1746,7 +1746,7 @@ body {
 
 /* Titres des cartes : même reflet argenté qui défile que le titre du haut */
 .release-card-title {
-  background: linear-gradient(135deg, #888 0%, var(--silver-bright) 35%, #fff 50%, var(--silver-bright) 65%, #888 100%);
+  background: linear-gradient(135deg, #b8b8c2 0%, var(--silver-bright) 35%, #fff 50%, var(--silver-bright) 65%, #b8b8c2 100%);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -1755,4 +1755,102 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .release-card-title, .prev-title, .promo-title { animation: none; }
+}
+
+/* ── Titre sorti : invitation à écouter ─────────────── */
+/* « NOUVEAU SINGLE DISPONIBLE » entre deux traits fins (comme « PROCHAIN SINGLE ») */
+.hero-released .hero .hero-meta-sub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-left: 0;
+}
+.hero-line {
+  width: 26px;
+  height: 1px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.32));
+}
+.hero-line:last-child {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+  margin-left: -0.34em;             /* compense l'espacement après la dernière lettre */
+}
+/* Bouton : un halo qui s'en échappe doucement, comme un appel à appuyer */
+.hero-released .hero .hero-cta-btn {
+  width: auto;
+  padding: 0 calc(28px * var(--hs));
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+}
+.hero-released .hero .hero-cta-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+  animation: heroCall 2.4s cubic-bezier(0.16, 1, 0.3, 1) 1.8s infinite;
+  opacity: 0;
+}
+@keyframes heroCall {
+  0%   { transform: scale(1);          opacity: 0.7; }
+  70%  { transform: scale(1.12, 1.4);  opacity: 0; }
+  100% { transform: scale(1.12, 1.4);  opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-released .hero .hero-cta-btn::after { animation: none; }
+}
+
+/* Titre sorti : les plateformes en raccourci sous le bouton */
+.hero-released .hero .hero-quick-platforms {
+  gap: calc(10px * var(--hs));
+  margin-top: calc(18px * var(--hs));
+}
+.hero-released .hero .quick-icon-btn {
+  width: calc(38px * var(--hs));
+  height: calc(38px * var(--hs));
+}
+.hero-released .hero .quick-icon-btn svg {
+  width: calc(16px * var(--hs));
+  height: calc(16px * var(--hs));
+}
+
+/* Cartes : étiquette (NOUVEAU, SINGLE…) et titre de même famille d'épaisseur,
+   pour que l'étiquette ne paraisse plus écrasée ni le titre trop fin */
+.release-card-tag,
+.sheet-tag {
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+.release-card-title,
+.sheet-title {
+  font-weight: 640;
+}
+
+/* Titre du hero : espacement des lettres 30 % plus serré (0,62 → 0,434 em) */
+.hero .hero-track-title {
+  letter-spacing: 0.434em;
+  padding-left: 0.434em;
+}
+
+/* Textes des cartes de la discographie : même style que les cartes des pages
+   des morceaux (étiquette argent, même couleur pour « À VENIR », titre) */
+.release-card-tag {
+  font-size: 11px;
+  color: var(--silver);
+  opacity: 0.7;
+  margin-bottom: 4px;
+}
+.release-card-title {
+  font-size: clamp(13px, 3.9vw, 18px);
+  line-height: 1.2;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.release-card.is-upcoming .release-card-tag {
+  color: var(--silver);
+  opacity: 0.7;
 }

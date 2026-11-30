@@ -208,7 +208,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="cover_subtil_sm.jpg">
 
-  <link rel="stylesheet" href="home.css?v=20261202v">
+  <link rel="stylesheet" href="home.css?v=20261203j">
   <!-- Lueur du fond, grain et ombres tramées : communs à toutes les pages -->
   <link rel="stylesheet" href="ambient.css?v=20261202d">
 </head>
@@ -358,11 +358,17 @@
       heroCover.alt = `${M.artist} - ${featured.title}`;
       // Une seule mention « pre-save » (le bouton) ; le reste dit ce qui manque : la date
       document.documentElement.classList.toggle('hero-upcoming', !released);
+      document.documentElement.classList.toggle('hero-released', released);
       const dateLabel = M.releaseDateLabel(featured);
-      document.getElementById('hero-meta').textContent = released
-        ? `Single · ${dateLabel ? 'sorti le ' + dateLabel : year}`
-        : `Sortie le ${dateLabel}`;
-      document.getElementById('hero-cta-text').textContent = released ? 'ÉCOUTER' : 'PRE-SAVE';
+      // Titre sorti : pas de date, « Nouveau single disponible » entre deux traits ;
+      // avant la sortie : la date
+      if (released) {
+        document.getElementById('hero-meta').innerHTML =
+          '<span class="hero-line" aria-hidden="true"></span>Nouveau single disponible<span class="hero-line" aria-hidden="true"></span>';
+      } else {
+        document.getElementById('hero-meta').textContent = `Sortie le ${dateLabel}`;
+      }
+      document.getElementById('hero-cta-text').textContent = released ? 'ÉCOUTER MAINTENANT' : 'PRE-SAVE';
 
       // Compte à rebours (jours · heures · minutes · secondes) : chaque chiffre
       // qui change roule vers le haut, façon compteur mécanique (transform +
@@ -474,6 +480,7 @@
       // Raccourcis 1-tap sous le bouton (même ouverture que la page du titre)
       const quickContainer = document.getElementById('hero-quick-links');
       quickContainer.innerHTML = '';
+      // Titre sorti : raccourcis 1-tap sous le bouton (le bouton ouvre tous les liens)
       if (released) {
         ['spotify', 'apple', 'youtube', 'deezer', 'amazon'].forEach(key => {
           const url = M.linkFor(featured, key);

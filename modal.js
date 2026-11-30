@@ -979,12 +979,14 @@
       return { title: '' };
     }
 
+    // Le retour à la ligne se fait juste après le réseau : la suite du texte est
+    // identique pour Instagram et TikTok, donc coupée au même mot dans les deux onglets
     function updateTextsForRelease(rel) {
       const title = (rel.title || '').toUpperCase();
       if (currentMode === 'ig') {
-        modalDesc.innerHTML = `Laisse ton Instagram pour recevoir le lien de <strong>${title}</strong> dès la sortie.`;
+        modalDesc.innerHTML = `Laisse ton Instagram<br>pour recevoir le lien de <strong>${title}</strong> dès la sortie.`;
       } else {
-        modalDesc.innerHTML = `Laisse ton TikTok pour recevoir le lien de <strong>${title}</strong> dès la sortie.`;
+        modalDesc.innerHTML = `Laisse ton TikTok<br>pour recevoir le lien de <strong>${title}</strong> dès la sortie.`;
       }
       if (successMsg) {
         successMsg.innerHTML = `Tu recevras le lien direct vers <strong>${title}</strong> en avant-première dès sa sortie. 🔥`;

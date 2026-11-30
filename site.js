@@ -117,7 +117,8 @@
       if (el.classList.contains('success')) return;
       el.classList.add('success');
     }
-    if (window.navigator.vibrate) window.navigator.vibrate(30);
+    const ua = navigator.userActivation;
+    if (navigator.vibrate && (!ua || ua.hasBeenActive)) { try { navigator.vibrate(30); } catch (_) {} }
     const reset = () => setTimeout(() => el && el.classList.remove('success'), 1000);
 
     if (key === 'spotify' && isIOS) {

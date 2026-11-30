@@ -369,7 +369,9 @@ body {
   top: 0;
   bottom: 0;
   left: 0;
-  width: calc(var(--sx, 0px) + 72px);
+  width: 100%;
+  /* déplacée (transform) plutôt qu'étirée (width) : aucun recalcul de mise en page à chaque image */
+  transform: translate3d(calc(var(--sx, 0px) + 72px - 100%), 0, 0);
   border-radius: inherit;
   background: linear-gradient(90deg,
     rgba(255, 255, 255, 0.01) 0%,
@@ -383,7 +385,9 @@ body {
 .platform-item.is-slider .platform-icon-box {
   position: relative;
   z-index: 2;
-  transform: translateX(var(--sx, 0px));
+  transform: translate3d(var(--sx, 0px), 0, 0);
+  touch-action: pan-y;
+  -webkit-user-drag: none;
   transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
   will-change: transform;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
@@ -451,9 +455,36 @@ body {
   opacity: 1;
 }
 
+/* Le geste part de la case, jamais de l'icône SVG elle-même (iOS gérait mal
+   un glissé commencé sur un SVG) : toute la barre réagit pareil, logo compris. */
+.platform-item.is-slider .platform-icon-box *,
+.platform-item.is-slider .platform-name,
+.platform-item.is-slider .platform-item-action,
+.platform-item.is-slider .slide-fill {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
 /* Sur tactile, l'état :hover reste collé après un tap : on neutralise ses effets */
 .platform-item.is-slider:hover .platform-item-action {
   color: transparent;
+}
+.platform-item.is-slider:not(.success):not(.is-complete):hover {
+  background: rgb(12, 12, 14);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.platform-item.is-slider:not(.is-dragging):not(.is-armed):hover .platform-icon-box {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.platform-item.is-slider:hover .platform-icon {
+  transform: none;
+}
+.platform-item.is-slider.is-armed:hover .platform-icon {
+  transform: scale(1.12);
+}
+.platform-item.is-slider.is-complete:hover {
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {

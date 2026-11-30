@@ -182,8 +182,13 @@
         if (rect.bottom < 0 || rect.top > window.innerHeight) return; // hors écran
         const c = averageBehind(rect);
         if (!c) return;
-        el.style.setProperty('--live-bg', mix(c, white));
-        if (hoverWhite != null) el.style.setProperty('--live-bg-hover', mix(c, hoverWhite));
+        // on n'écrit que si la couleur change (pas de recalcul de style inutile en défilant)
+        const bg = mix(c, white);
+        if (el.__liveBg !== bg) { el.__liveBg = bg; el.style.setProperty('--live-bg', bg); }
+        if (hoverWhite != null) {
+          const hb = mix(c, hoverWhite);
+          if (el.__liveBgHover !== hb) { el.__liveBgHover = hb; el.style.setProperty('--live-bg-hover', hb); }
+        }
       });
     });
   }

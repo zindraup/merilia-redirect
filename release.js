@@ -228,11 +228,15 @@
 
   /**
    * Curseur « glisser pour écouter » (mobile) :
-   * - la case de l'icône suit le doigt, une traînée blanche discrète la suit ;
-   * - au-delà de 62 % (ou avec un geste rapide) → la poignée file au bout et ouvre ;
-   *   sinon elle revient avec un petit rebond élastique ;
+   * - la case de l'icône suit le doigt à la frame près, une traînée blanche la suit ;
+   * - le geste peut partir de N'IMPORTE OÙ sur la barre (icône comprise) ;
+   * - au-delà de 55 % (ou avec un geste rapide vers la droite) → la poignée file
+   *   au bout et ouvre ; sinon elle revient avec un petit rebond élastique ;
    * - un tap fait tout le trajet automatiquement puis ouvre ;
-   * - un geste vertical laisse défiler la page (touch-action: pan-y).
+   * - un geste plutôt vertical laisse défiler la page normalement.
+   * Sur écran tactile on utilise les événements « touch » (et non « pointer ») :
+   * iOS ne peut alors jamais annuler le geste en cours de route (pointercancel),
+   * même s'il démarre sur l'icône (SVG) ou en diagonale.
    */
   function setupSlider(item, rel, key) {
     const knob = item.querySelector('.platform-icon-box');
@@ -245,7 +249,9 @@
     fill.setAttribute('aria-hidden', 'true');
     item.prepend(fill);
 
-    const THRESHOLD = 0.62;
+    const THRESHOLD = 0.55;     // part de la course au-delà de laquelle on ouvre au lâcher
+    const SLOP = 4;             // px avant de décider : glisser ou défiler
+    const FLICK_V = 0.45;       // px/ms : geste rapide vers la droite = ouverture
     const easeOutCubic = k => 1 - Math.pow(1 - k, 3);
     const easeInOutCubic = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
     const easeOutBack = k => { const c1 = 1.3, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
@@ -255,30 +261,36 @@
       if (navigator.vibrate && (!ua || ua.hasBeenActive)) { try { navigator.vibrate(ms); } catch (_) {} }
     };
 
-    let x = 0, raf = 0, state = 'idle';                  // idle | drag | done
+    let x = 0, raf = 0, frame = 0, state = 'idle';       // idle | drag | done
     let tracking = false, dragging = false, armed = false;
-    let startX = 0, startY = 0, startT = 0, baseX = 0, lastX = 0, lastT = 0, vx = 0;
+    let startX = 0, startY = 0, startT = 0, baseX = 0, m = 0;
+    let samples = [];                                    // [t, x] récents, pour la vitesse
 
-    const maxX = () => {
+    // Course de la poignée : mesurée une fois par geste (pas de mise en page à chaque image)
+    const measure = () => {
       const cs = getComputedStyle(knob);
-      return Math.max(0, item.clientWidth - knob.offsetWidth - parseFloat(cs.marginLeft) * 2);
+      m = Math.max(0, item.clientWidth - knob.offsetWidth - parseFloat(cs.marginLeft) * 2);
+      return m;
     };
-    const set = (nx) => {
-      x = nx;
-      const m = maxX();
-      const p = m > 0 ? Math.max(0, Math.min(1, nx / m)) : 0;
-      item.style.setProperty('--sx', nx.toFixed(2) + 'px');
+    const write = () => {
+      frame = 0;
+      const p = m > 0 ? Math.max(0, Math.min(1, x / m)) : 0;
+      item.style.setProperty('--sx', x.toFixed(2) + 'px');
       item.style.setProperty('--sp', p.toFixed(4));
     };
+    const set = (nx) => { x = nx; if (frame) { cancelAnimationFrame(frame); frame = 0; } write(); };
+    // Pendant le glissé : une seule écriture par image, quelle que soit la fréquence du doigt
+    const setLive = (nx) => { x = nx; if (!frame) frame = requestAnimationFrame(write); };
+
     const tween = (to, dur, ease, done) => {
       cancelAnimationFrame(raf);
       const from = x, t0 = performance.now();
       if (REDUCE_MOTION) dur = Math.min(dur, 120);
       const step = (t) => {
-        const k = Math.min(1, (t - t0) / dur);
+        const k = Math.min(1, Math.max(0, (t - t0) / dur));
         set(from + (to - from) * ease(k));
         if (k < 1) raf = requestAnimationFrame(step);
-        else if (done) done();
+        else { raf = 0; if (done) done(); }
       };
       raf = requestAnimationFrame(step);
     };
@@ -296,12 +308,13 @@
 
     // Ouverture : appelée tout de suite (pendant le geste, pour ne pas être bloquée
     // comme pop-up), pendant que la poignée finit sa course.
-    const complete = (dur) => {
+    const complete = (dur, ease, swipe) => {
       state = 'done';
       setArmed(true);
       item.classList.add('is-complete');
-      M.openPlatform(rel, key, item, { swipe: true });
-      tween(maxX(), dur, easeOutCubic);
+      if (!m) measure();
+      tween(m, dur, ease);
+      M.openPlatform(rel, key, item, swipe ? { swipe: true } : undefined);
       setTimeout(resetAfterOpen, 1400);
     };
     function resetAfterOpen() {
@@ -316,68 +329,106 @@
       if (document.visibilityState === 'visible' && state === 'done') setTimeout(resetAfterOpen, 250);
     });
 
-    item.addEventListener('pointerdown', (e) => {
-      if (state === 'done' || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      cancelAnimationFrame(raf);                         // reprend la poignée en vol
+    // ── Le geste, indépendant de la source (doigt ou souris) ──
+    const begin = (cx, cy) => {
+      if (state === 'done') return false;
+      cancelAnimationFrame(raf); raf = 0;                // reprend la poignée en vol
       tracking = true; dragging = false;
-      startX = lastX = e.clientX; startY = e.clientY;
-      startT = lastT = performance.now();
-      baseX = Math.max(0, x); vx = 0;
-    });
-
-    item.addEventListener('pointermove', (e) => {
-      if (!tracking) return;
-      const dx = e.clientX - startX, dy = e.clientY - startY;
+      startX = cx; startY = cy; startT = performance.now();
+      baseX = Math.max(0, x);
+      samples = [[startT, cx]];
+      measure();
+      return true;
+    };
+    // Renvoie true quand le geste nous appartient (on bloque alors le défilement)
+    const move = (cx, cy) => {
+      if (!tracking) return false;
+      const dx = cx - startX, dy = cy - startY;
       if (!dragging) {
-        if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
-          dragging = true; state = 'drag';
-          item.classList.add('is-dragging');
-          try { item.setPointerCapture(e.pointerId); } catch (_) {}
-        } else if (Math.abs(dy) > 10) {
-          tracking = false;                              // c'est un défilement vertical
-          return;
-        } else return;
+        const ax = Math.abs(dx), ay = Math.abs(dy);
+        if (ay > SLOP && ay > ax) { tracking = false; return false; }   // défilement vertical
+        if (ax <= SLOP) return false;                    // pas encore décidé : on laisse faire la page
+        dragging = true; state = 'drag';
+        startX = cx;                                     // pas de saut : la poignée part d'ici
+        baseX = Math.max(0, x);
+        item.classList.add('is-dragging');
       }
-      const m = maxX(), raw = baseX + dx;
+      const raw = baseX + (cx - startX);
       // résistance élastique aux deux extrémités
       const nx = raw < 0 ? raw * 0.22 : raw > m ? m + (raw - m) * 0.22 : raw;
-      set(nx);
-      const now = performance.now(), dt = Math.max(1, now - lastT);
-      vx = 0.7 * ((e.clientX - lastX) / dt) + 0.3 * vx;  // px/ms, lissée
-      lastX = e.clientX; lastT = now;
+      setLive(nx);
+      const now = performance.now();
+      samples.push([now, cx]);
+      while (samples.length > 2 && now - samples[0][0] > 90) samples.shift();
       setArmed(nx >= m * THRESHOLD);
-    });
-
-    const endDrag = (cancelled) => {
+      return true;
+    };
+    const velocity = () => {
+      if (samples.length < 2) return 0;
+      const a = samples[0], b = samples[samples.length - 1];
+      // doigt immobile avant de lâcher : pas d'élan
+      if (performance.now() - b[0] > 80) return 0;
+      return (b[1] - a[1]) / Math.max(1, b[0] - a[0]);
+    };
+    const end = (cancelled) => {
       if (!tracking) return;
       tracking = false;
       if (!dragging) {
         // tap : la poignée fait le trajet toute seule
-        if (!cancelled && performance.now() - startT < 600 && state === 'idle') {
-          state = 'done';
-          item.classList.add('is-complete');
-          setArmed(true);
-          M.openPlatform(rel, key, item);
-          tween(maxX(), 340, easeInOutCubic);
-          setTimeout(resetAfterOpen, 1400);
-        }
+        if (!cancelled && performance.now() - startT < 600 && state === 'idle') complete(340, easeInOutCubic, false);
         return;
       }
       dragging = false;
       item.classList.remove('is-dragging');
-      const m = maxX();
-      const flick = vx > 0.55 && x > m * 0.2;
-      if (!cancelled && (x >= m * THRESHOLD || flick)) {
+      if (frame) { cancelAnimationFrame(frame); write(); }
+      const v = velocity();
+      const flick = v > FLICK_V && x > m * 0.12;
+      if (!cancelled && (x >= m * THRESHOLD || flick) && v > -0.25) {
         const remaining = Math.max(0, m - x) / (m || 1);
-        complete(140 + remaining * 220);
+        complete(130 + remaining * 200, easeOutCubic, true);
       } else {
+        state = 'idle';
         springBack();
       }
     };
-    item.addEventListener('pointerup', () => endDrag(false));
-    item.addEventListener('pointercancel', () => endDrag(true));
-    item.addEventListener('lostpointercapture', () => { if (tracking && dragging) endDrag(false); });
+
+    if ('ontouchstart' in window) {
+      let touchId = null;
+      const own = (list) => { for (const t of list) if (t.identifier === touchId) return t; return null; };
+      item.addEventListener('touchstart', (e) => {
+        if (touchId !== null) {                          // deuxième doigt : on annule proprement
+          touchId = null; end(true); return;
+        }
+        const t = e.changedTouches[0];
+        if (begin(t.clientX, t.clientY)) touchId = t.identifier;
+      }, { passive: true });
+      item.addEventListener('touchmove', (e) => {
+        const t = touchId === null ? null : own(e.changedTouches);
+        if (!t) return;
+        if (move(t.clientX, t.clientY)) { if (e.cancelable) e.preventDefault(); }
+        else if (!tracking) touchId = null;
+      }, { passive: false });
+      item.addEventListener('touchend', (e) => {
+        if (touchId === null || !own(e.changedTouches)) return;
+        touchId = null; end(false);
+      });
+      item.addEventListener('touchcancel', (e) => {
+        if (touchId === null || !own(e.changedTouches)) return;
+        touchId = null; end(true);
+      });
+    } else {
+      // Écran tactile sans événements « touch » (rare) : événements pointer
+      item.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (begin(e.clientX, e.clientY)) { try { item.setPointerCapture(e.pointerId); } catch (_) {} }
+      });
+      item.addEventListener('pointermove', (e) => { move(e.clientX, e.clientY); });
+      item.addEventListener('pointerup', () => end(false));
+      item.addEventListener('pointercancel', () => end(true));
+    }
     item.addEventListener('contextmenu', (e) => e.preventDefault()); // pas de menu à l'appui long
+    item.addEventListener('dragstart', (e) => e.preventDefault());   // pas de glisser-déposer de l'icône
+    window.addEventListener('resize', () => { if (state === 'idle' && !tracking) { measure(); set(0); } });
 
     // Petite invitation à glisser sur la première barre visible (une seule fois)
     if (!sliderHintDone && !REDUCE_MOTION && 'IntersectionObserver' in window) {
@@ -387,6 +438,7 @@
         io.disconnect();
         setTimeout(() => {
           if (state !== 'idle' || tracking) return;
+          measure();
           tween(22, 300, easeOutCubic, () => {
             if (state === 'idle' && !tracking) tween(0, 560, easeOutBack);
           });

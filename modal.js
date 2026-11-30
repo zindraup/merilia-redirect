@@ -701,33 +701,45 @@
     }
 
     /* Téléphone : volet qui monte du bas (comme la fenêtre d'écoute) */
-    /* Téléphone : carte flottante posée en haut de l'écran, là où elle reste
-       visible une fois le clavier ouvert. Elle ne bouge jamais avec le clavier
-       (qui vient simplement se placer en dessous). */
+    /* Téléphone : carte posée JUSTE AU-DESSUS DU CLAVIER, comme collée dessus.
+       --kb = hauteur du clavier (mesurée une fois puis mémorisée ; estimée la
+       toute première fois). La carte y est dès l'ouverture, même avant que le
+       clavier ne soit sorti, et monte / redescend en même temps que lui. */
     @media (max-width: 640px) {
-      .modal-ov {
-        align-items: flex-start;
-      }
-
       .modal-card {
-        top: calc(env(safe-area-inset-top, 0px) + 14px);
-        left: 12px;
-        right: 12px;
+        top: auto;
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
         width: auto;
         max-width: none;
         border-radius: 26px;
-        padding: 28px 22px 24px;
-        transform: translate3d(0, -18px, 0) scale(0.96);
+        padding: 26px 22px 22px;
+        /* départ : déjà à sa place au-dessus du clavier, un peu plus bas et
+           transparente (le champ reçoit le curseur à ce moment-là : il ne doit
+           jamais être sous le clavier, sinon Safari ferait glisser la page) */
         opacity: 0;
-        max-height: calc(100vh - 28px - env(safe-area-inset-top, 0px));
-        max-height: calc(100svh - 28px - env(safe-area-inset-top, 0px));
-        transform-origin: 50% 0;
-        transition: transform .45s cubic-bezier(0.16, 1, 0.3, 1), opacity .3s ease;
+        transform: translate3d(0, calc(36px - var(--kb, 0px)), 0);
+        max-height: calc(100% - var(--kb, 0px) - 30px - env(safe-area-inset-top, 0px));
+        /* même rythme que le clavier d'iPhone (ressort doux ~0,4 s) */
+        transition: transform .42s cubic-bezier(0.2, 0.9, 0.25, 1), opacity .22s ease;
       }
 
       .modal-ov.active .modal-card {
-        transform: translate3d(0, 0, 0) scale(1);
         opacity: 1;
+        transform: translate3d(0, calc(-1 * var(--kb, 0px)), 0);
+      }
+
+      /* Sans clavier (écran de confirmation) : posée en bas, au-dessus de la barre d'accueil */
+      .modal-card.no-kb {
+        --kb: env(safe-area-inset-bottom, 0px) !important;
+      }
+
+      /* Fermeture : la carte redescend avec le clavier qui se rétracte, d'un seul bloc */
+      .modal-ov.closing .modal-card {
+        opacity: 1;
+        transform: translate3d(0, calc(100% + 24px), 0);
+        transition: transform .36s cubic-bezier(0.4, 0.05, 0.6, 1);
       }
 
       .modal-handle {
@@ -999,33 +1011,30 @@
       modal.querySelectorAll('.modal-track-name').forEach(el => el.textContent = title);
     }
 
-    // Bascule Instagram
-    btnIg.addEventListener('click', () => {
-      currentMode = 'ig';
-      btnIg.classList.add('active');
-      btnTt.classList.remove('active');
-      igGroup.style.display = 'block';
-      ttGroup.style.display = 'none';
-      modalMainIcon.innerHTML = ICONS.ig;
+    // Bascule Instagram / TikTok — sans jamais fermer le clavier sur iPhone :
+    // 1. le tap sur l'onglet ne retire pas le curseur du champ (mousedown) ;
+    // 2. le nouveau champ prend le curseur AVANT que l'ancien soit masqué.
+    // (Sinon : clavier fermé puis rouvert → Safari fait glisser la page et la fenêtre.)
+    function switchMode(mode) {
+      const toTt = mode === 'tt';
+      const showGroup = toTt ? ttGroup : igGroup, hideGroup = toTt ? igGroup : ttGroup;
+      const inp = toTt ? ttInput : handleInput;
+      currentMode = mode;
+      btnIg.classList.toggle('active', !toTt);
+      btnTt.classList.toggle('active', toTt);
+      showGroup.style.display = 'block';
+      try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); }
+      hideGroup.style.display = 'none';
+      const len = inp.value.length;
+      inp.setSelectionRange?.(len, len);
+      modalMainIcon.innerHTML = toTt ? ICONS.tt : ICONS.ig;
       updateTextsForRelease(activeRelease || resolveRelease());
-      handleInput.focus();
-      const len = handleInput.value.length;
-      handleInput.setSelectionRange?.(len, len);
+    }
+    [btnIg, btnTt].forEach(btn => {
+      btn.addEventListener('mousedown', (e) => e.preventDefault());
     });
-
-    // Bascule TikTok
-    btnTt.addEventListener('click', () => {
-      currentMode = 'tt';
-      btnIg.classList.remove('active');
-      btnTt.classList.add('active');
-      igGroup.style.display = 'none';
-      ttGroup.style.display = 'block';
-      modalMainIcon.innerHTML = ICONS.tt;
-      updateTextsForRelease(activeRelease || resolveRelease());
-      ttInput.focus();
-      const len = ttInput.value.length;
-      ttInput.setSelectionRange?.(len, len);
-    });
+    btnIg.addEventListener('click', () => switchMode('ig'));
+    btnTt.addEventListener('click', () => switchMode('tt'));
 
     // Gestion des entrées texte
     [handleInput, ttInput].forEach(inp => {
@@ -1086,6 +1095,9 @@
 
       setTimeout(() => {
         isSubmitted = true;
+        // plus rien à écrire : le clavier se range et la carte descend avec lui
+        if (document.activeElement && modal.contains(document.activeElement)) document.activeElement.blur();
+        card.classList.add('no-kb');
         modalMainIcon.style.display = 'none';
         modalContent.style.display = 'none';
         modalSuccess.style.display = 'block';
@@ -1120,11 +1132,98 @@
     }
 
     // Fermeture
+    // La page derrière la fenêtre est figée (iPhone : sinon elle glisse quand
+    // le clavier s'ouvre), puis reprend exactement où elle était.
+    let lockY = 0, locked = false;
+    const TOUCH = window.matchMedia('(pointer: coarse)').matches;
+    function lockScroll() {
+      // seulement sur tactile : sur ordinateur, figer la page ferait sauter la barre de défilement
+      if (locked || !TOUCH) return;
+      locked = true;
+      lockY = window.scrollY;
+      Object.assign(document.body.style, { position: 'fixed', top: `-${lockY}px`, left: '0', right: '0', width: '100%' });
+    }
+    function unlockScroll() {
+      if (!locked) return;
+      locked = false;
+      Object.assign(document.body.style, { position: '', top: '', left: '', right: '', width: '' });
+      try { window.scrollTo({ top: lockY, left: 0, behavior: 'instant' }); } catch (_) { window.scrollTo(0, lockY); }
+    }
+
+    // ── Hauteur du clavier (téléphone) ──────────────────────────
+    // Mesurée dès qu'il apparaît, puis mémorisée : aux ouvertures suivantes la
+    // carte est d'emblée exactement au-dessus du clavier. La toute première fois,
+    // on part d'une estimation (corrigée en douceur dès la mesure réelle).
+    const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isPhone = () => window.matchMedia('(max-width: 640px)').matches;
+    const kbKey = () => 'merilia-kb-' + (window.innerWidth > window.innerHeight ? 'l' : 'p');
+    function kbEstimate() {
+      try { const v = parseInt(localStorage.getItem(kbKey()), 10); if (v > 80) return v; } catch (_) {}
+      const h = (window.screen && window.screen.height) || window.innerHeight;
+      const portrait = window.innerWidth <= window.innerHeight;
+      return Math.round(h * (portrait ? (IS_IOS ? 0.42 : 0.38) : 0.55));
+    }
+    let kbNow = -1;
+    function setKb(px) {
+      if (px === kbNow) return;
+      kbNow = px;
+      card.style.setProperty('--kb', px + 'px');
+    }
+    function measureKb() {
+      const vv = window.visualViewport;
+      if (!vv) return 0;
+      const layoutH = document.documentElement.clientHeight || window.innerHeight;
+      return Math.max(0, Math.round(layoutH - vv.height - vv.offsetTop));
+    }
+    if (window.visualViewport) {
+      let kbRaf = 0;
+      const onViewport = () => {
+        if (kbRaf) return;
+        kbRaf = requestAnimationFrame(() => {
+          kbRaf = 0;
+          if (!modal.classList.contains('active') || isSubmitted || !isPhone()) return;
+          const c = measureKb();
+          // clavier sorti : on se cale dessus et on retient sa hauteur.
+          // Clavier rentré (bouton « OK ») : la carte ne bouge pas, prête à resservir.
+          if (c > 80) {
+            if (Math.abs(c - kbNow) > 2) setKb(c);
+            try { localStorage.setItem(kbKey(), String(c)); } catch (_) {}
+          }
+        });
+      };
+      window.visualViewport.addEventListener('resize', onViewport);
+      window.visualViewport.addEventListener('scroll', onViewport);
+    }
+
+    // Le curseur reste dans le champ : toucher la carte (onglets, bouton,
+    // texte…) ne ferme jamais le clavier
+    card.addEventListener('mousedown', (e) => {
+      if (!e.target.closest('input, textarea, select, a')) e.preventDefault();
+    });
+
+    let closeTimer = 0;
     function closeModal() {
+      if (!modal.classList.contains('active')) return;
+      // clavier et carte redescendent ensemble (même rythme)
+      modal.classList.add('closing');
+      if (document.activeElement && modal.contains(document.activeElement)) document.activeElement.blur();
       modal.classList.remove('active');
       document.documentElement.classList.remove('modal-open');
       modal.setAttribute('aria-hidden', 'true');
       isBackdropClick = false;
+      clearTimeout(closeTimer);
+      // la page n'est libérée qu'une fois l'animation finie (aucun à-coup pendant)
+      closeTimer = setTimeout(() => {
+        resetCardInstantly();
+        unlockScroll();
+      }, 420);
+    }
+    // Retour invisible à la position de départ, sans animation
+    function resetCardInstantly() {
+      card.style.transition = 'none';
+      modal.classList.remove('closing');
+      void card.offsetHeight;
+      card.style.transition = '';
     }
 
     const btnClose = document.getElementById('modal-close');
@@ -1225,16 +1324,23 @@
       // Curseur dans le champ TOUT DE SUITE, pendant le tap : sur iPhone, Safari
       // n'ouvre le clavier que si le focus est donné pendant le geste lui-même
       // (un focus différé place le curseur mais laisse le clavier fermé).
-      // La carte est fixe en haut : le clavier qui monte ne la déplace pas.
+      // La carte est déjà posée à la hauteur du clavier : il vient se glisser dessous.
       try { handleInput.focus({ preventScroll: true }); } catch (_) { handleInput.focus(); }
       const len = handleInput.value.length;
       handleInput.setSelectionRange?.(len, len);
     };
 
     function showModal() {
+      clearTimeout(closeTimer);
+      if (modal.classList.contains('closing')) resetCardInstantly();
+      // Téléphone : la carte se place d'emblée au-dessus du clavier (ou en bas
+      // sur l'écran de confirmation, où il n'y a rien à écrire)
+      card.classList.toggle('no-kb', isSubmitted);
+      if (isPhone() && !isSubmitted) setKb(Math.max(kbEstimate(), measureKb() > 80 ? measureKb() : 0));
       // Le style de départ est appliqué avant d'ajouter « active » : la
       // transition part toujours de la bonne position, dès la 1re image
       void card.offsetHeight;
+      lockScroll();
       modal.classList.add('active');
       modal.setAttribute('aria-hidden', 'false');
       // le fond animé (grain, reflets) se met en pause derrière le voile

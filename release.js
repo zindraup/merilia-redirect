@@ -57,8 +57,8 @@
         </div>
         <div class="cta-wrap">
           <button class="cta-btn" id="cta-btn" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+            <svg class="ic-notify" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4.5 3.5v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><circle cx="8.2" cy="11" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="11" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.8" cy="11" r="1.4" fill="currentColor" stroke="none"/>
             </svg>
             <span>ME PRÉVENIR DE LA SORTIE</span>
           </button>

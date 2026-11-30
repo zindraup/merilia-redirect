@@ -18,7 +18,7 @@
  *   is-burst ; variables CSS : --sx (px), --sp (0 → 1), --rot (degrés).
  *
  * MERILIA.actionSlider(el, { label, canOpen, onOpen }) : un bouton complet
- * à glisser (poignée ronde en argent avec une cloche, libellé, effets), pour
+ * à glisser (poignée ronde en argent avec une bulle de message, libellé, effets), pour
  * les écrans tactiles (MERILIA.CAN_SLIDE) ; à la souris, garder un bouton.
  */
 (function () {
@@ -333,7 +333,7 @@
   }
 
   // ─── Bouton complet (« Me prévenir » de la fenêtre d'inscription) ───
-  const BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+  const BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4.5 3.5v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><circle cx="8.2" cy="11" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="11" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.8" cy="11" r="1.4" fill="currentColor" stroke="none"/></svg>';
 
   function actionSlider(el, opts) {
     el.classList.add('notify-slide');

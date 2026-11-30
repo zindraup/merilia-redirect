@@ -46,7 +46,7 @@
 
 /* ── Bouton « Me prévenir » ─────────────────────────────────────────
    Une barre de verre fumé ; à gauche, une poignée ronde en argent chromé
-   avec une cloche qui tinte de temps en temps ; le libellé brille et des
+   avec une bulle de message qui frémit de temps en temps ; le libellé brille et des
    chevrons invitent à glisser vers la droite. */
 .notify-slide {
   --ns-h: 58px;
@@ -132,7 +132,7 @@
 .notify-slide.is-dragging .ns-knob::after,
 .notify-slide.is-complete .ns-knob::after { animation: none; opacity: 0; }
 
-/* La cloche : penche selon la vitesse du doigt, grossit au seuil, et tinte
+/* L'icône : penche selon la vitesse du doigt, grossit au seuil, et frémit
    toute seule de temps en temps (propriété rotate : indépendante de --rot) */
 .ns-bell {
   display: flex;
@@ -148,7 +148,7 @@
   height: calc(var(--ns-k) * 0.42);
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.2;
+  stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -283,7 +283,7 @@
 .notify-slide.is-complete {
   border-color: rgba(255, 255, 255, 0.4);
 }
-/* « Pop » de la poignée et cloche qui sonne à l'arrivée ; la barre encaisse le choc */
+/* « Pop » de la poignée et icône qui frémit à l'arrivée ; la barre encaisse le choc */
 .notify-slide.is-burst .ns-knob { animation: nsPop 0.5s cubic-bezier(0.34, 1.8, 0.5, 1), nsChrome 6s ease-in-out infinite; }
 .notify-slide.is-burst .ns-bell { animation: nsRingNow 0.7s ease-out; }
 .notify-slide.is-burst { animation: nsThump 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }

@@ -1888,3 +1888,25 @@ body {
 #release-root .cta-wrap .cta-btn {
   white-space: nowrap;
 }
+
+/* Icône « Me prévenir » (bulle de message) : même taille et même écart avec
+   le texte sur tous les boutons (en em : suit la taille du texte), trait aussi
+   épais que les lettres, et la bulle alignée sur les lettres (la pointe
+   dépasse en dessous) */
+#release-root .cta-wrap .cta-btn svg.ic-notify {
+  width: 1.3em;
+  height: 1.3em;
+  flex-shrink: 0;
+  transform: translateY(0.04em);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#release-root .cta-wrap .cta-btn:has(svg.ic-notify) {
+  gap: 0.75em;
+}
+@media (max-width: 360px) {
+  #release-root .cta-wrap .cta-btn { letter-spacing: 0.12em; padding: 0 20px; }
+}

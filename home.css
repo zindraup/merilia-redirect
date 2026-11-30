@@ -1855,13 +1855,53 @@ body {
   opacity: 0.7;
 }
 
-/* Avant la sortie : bouton « Me prévenir » avec une cloche (dessin au trait),
-   */
-.hero-cta-btn svg.ic-bell,
-.card-action-listen svg.ic-bell {
+/* Icône « Me prévenir » (bulle de message) : même taille et même écart avec
+   le texte sur tous les boutons (en em : suit la taille du texte), trait aussi
+   épais que les lettres, et la bulle alignée sur les lettres (la pointe
+   dépasse en dessous) */
+.hero-cta-btn svg.ic-notify,
+.card-action-listen svg.ic-notify {
+  width: 1.3em;
+  height: 1.3em;
+  flex-shrink: 0;
+  transform: translateY(0.04em);
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.2;
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.hero-cta-btn:has(svg.ic-notify),
+.card-action-listen:has(svg.ic-notify) {
+  gap: 0.75em;
+}
+
+/* Carte « À venir » : « Me prévenir » et son icône tiennent sur une ligne */
+.card-action-listen:has(svg.ic-notify) {
+  gap: 0.4em;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.card-action-listen svg.ic-notify {
+  width: 1.1em;
+  height: 1.1em;
+}
+/* cartes très étroites : le texte seul */
+@media (max-width: 400px) {
+  .card-action-listen svg.ic-notify { display: none; }
+}
+@media (max-width: 340px) {
+  .card-action-listen:has(svg.ic-notify) { font-size: 10px; letter-spacing: 0; }
+}
+
+/* Avant la sortie : « Me prévenir de la sortie », même bouton que sur les
+   pages des titres (largeur selon le texte, une seule ligne) */
+.hero-upcoming .hero .hero-cta-btn {
+  width: auto;
+  padding: 0 calc(28px * var(--hs));
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .hero-upcoming .hero .hero-cta-btn { letter-spacing: 0.12em; padding: 0 20px; }
 }

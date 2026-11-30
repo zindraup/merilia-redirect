@@ -120,9 +120,13 @@
   position: relative;
 }
 
-.has-aura,
-.has-aura:hover {
+.has-aura {
   box-shadow: none !important;
+}
+@media (hover: hover) {
+  .has-aura:hover {
+    box-shadow: none !important;
+  }
 }
 
 .has-aura::before,
@@ -146,8 +150,10 @@
   opacity: 0;
 }
 
-.has-aura:hover::after {
-  opacity: 1;
+@media (hover: hover) {
+  .has-aura:hover::after {
+    opacity: 1;
+  }
 }
 
 /* Les ombres tramées des cartes débordent de l'écran (calques ±110 px) :

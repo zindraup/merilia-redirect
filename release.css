@@ -266,13 +266,17 @@ body {
   transition: border-color 0.3s, background 0.3s, transform 0.3s var(--ease);
 }
 
-.platform-item:hover {
-  background: rgb(16, 16, 18); /* comme les cadres des singles au survol */
-  border-color: rgba(255, 255, 255, 0.18);
+@media (hover: hover) {
+  .platform-item:hover {
+    background: rgb(16, 16, 18); /* comme les cadres des singles au survol */
+    border-color: rgba(255, 255, 255, 0.18);
+  }
 }
 
-.platform-item:hover .platform-icon {
-  transform: scale(1.1);
+@media (hover: hover) {
+  .platform-item:hover .platform-icon {
+    transform: scale(1.1);
+  }
 }
 
 .platform-name {
@@ -300,9 +304,11 @@ body {
   flex-shrink: 0;
 }
 
-.platform-item:hover .platform-icon-box {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
+@media (hover: hover) {
+  .platform-item:hover .platform-icon-box {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
 }
 
 .platform-icon {
@@ -327,10 +333,12 @@ body {
   white-space: nowrap;
 }
 
-.platform-item:hover .platform-item-action {
-  color: var(--t1);
-  opacity: 1;
-  transform: translateX(5px);
+@media (hover: hover) {
+  .platform-item:hover .platform-item-action {
+    color: var(--t1);
+    opacity: 1;
+    transform: translateX(5px);
+  }
 }
 
 .platform-item.success {
@@ -409,8 +417,7 @@ body {
 }
 
 /* L'icône penche selon la vitesse du doigt (--rot, en degrés) et grossit au seuil */
-.platform-item.is-slider .platform-icon,
-.platform-item.is-slider:hover .platform-icon {
+.platform-item.is-slider .platform-icon {
   transform: rotate(calc(var(--rot, 0) * 1deg)) scale(var(--isc, 1));
   transition: transform 0.45s var(--spring);
 }
@@ -596,22 +603,6 @@ body {
   -webkit-user-drag: none;
 }
 
-/* Sur tactile, l'état :hover reste collé après un tap : on neutralise ses effets */
-.platform-item.is-slider:hover .platform-item-action {
-  color: transparent;
-}
-.platform-item.is-slider:not(.success):not(.is-complete):hover {
-  background: rgb(12, 12, 14);
-  border-color: rgba(255, 255, 255, 0.08);
-}
-.platform-item.is-slider:not(.is-dragging):not(.is-armed):hover .platform-icon-box {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-.platform-item.is-slider.is-complete:hover {
-  border-color: rgba(255, 255, 255, 0.35);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .platform-item.is-slider .platform-item-action,
   .platform-item.is-slider .slide-chevrons,
@@ -676,8 +667,10 @@ body {
   animation: fadeIn .8s .7s both;
 }
 
-.previous-release-card:hover {
-  border-color: rgba(255, 255, 255, 0.15);
+@media (hover: hover) {
+  .previous-release-card:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+  }
 }
 
 .prev-header-link {
@@ -695,18 +688,24 @@ body {
   cursor: pointer;
 }
 
-.prev-header-link:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.15);
+@media (hover: hover) {
+  .prev-header-link:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
 }
 
-.prev-header-link:hover .prev-title {
-  color: var(--silver-bright);
+@media (hover: hover) {
+  .prev-header-link:hover .prev-title {
+    color: var(--silver-bright);
+  }
 }
 
-.prev-header-link:hover .prev-cover-thumb {
-  transform: scale(1.04);
-  border-color: rgba(255, 255, 255, 0.3);
+@media (hover: hover) {
+  .prev-header-link:hover .prev-cover-thumb {
+    transform: scale(1.04);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
 }
 
 .prev-action-btn {
@@ -726,11 +725,13 @@ body {
   flex-shrink: 0;
 }
 
-.prev-header-link:hover .prev-action-btn {
-  background: #fff;
-  color: #000;
-  border-color: #fff;
-  transform: translateX(3px);
+@media (hover: hover) {
+  .prev-header-link:hover .prev-action-btn {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+    transform: translateX(3px);
+  }
 }
 
 .prev-cover-thumb {
@@ -805,10 +806,12 @@ body {
   transition: all 0.25s var(--ease);
 }
 
-.platform-pill:hover {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .platform-pill:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+  }
 }
 
 .platform-pill-icon {
@@ -850,8 +853,10 @@ body {
   white-space: nowrap;
 }
 
-.platform-pill:hover .platform-pill-action {
-  color: #fff;
+@media (hover: hover) {
+  .platform-pill:hover .platform-pill-action {
+    color: #fff;
+  }
 }
 
 @media (max-width: 380px) {
@@ -879,11 +884,13 @@ body {
   animation: fadeIn .8s .75s both;
 }
 
-.site-link-card:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.22);
-  transform: translateY(-2px);
-  color: #fff;
+@media (hover: hover) {
+  .site-link-card:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.22);
+    transform: translateY(-2px);
+    color: #fff;
+  }
 }
 
 /* ============================================
@@ -912,10 +919,12 @@ body {
   text-decoration: none;
 }
 
-.social-link:hover {
-  opacity: 1;
-  transform: translateY(-3px);
-  color: var(--t1);
+@media (hover: hover) {
+  .social-link:hover {
+    opacity: 1;
+    transform: translateY(-3px);
+    color: var(--t1);
+  }
 }
 
 .social-icon {
@@ -986,9 +995,11 @@ body {
   transition: all 0.2s ease;
 }
 
-.tt-modal-close:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+@media (hover: hover) {
+  .tt-modal-close:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+  }
 }
 
 .tt-modal-close svg {
@@ -1066,9 +1077,11 @@ body {
   box-shadow: 0 6px 20px rgba(29, 185, 84, 0.35);
 }
 
-.tt-copy-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px rgba(29, 185, 84, 0.5);
+@media (hover: hover) {
+  .tt-copy-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(29, 185, 84, 0.5);
+  }
 }
 
 .tt-copy-btn.copied {
@@ -1261,12 +1274,14 @@ body {
   100% { left: 150%; }
 }
 
-.cta-btn:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow:
-    0 0 35px rgba(220, 220, 240, 0.35),
-    0 12px 35px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+@media (hover: hover) {
+  .cta-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow:
+      0 0 35px rgba(220, 220, 240, 0.35),
+      0 12px 35px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
 }
 
 .cta-btn:active {
@@ -1310,9 +1325,11 @@ body {
   animation: fadeIn .8s .6s both;
 }
 
-.promo-card:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  background: rgb(16, 16, 18); /* = 4 % de blanc sur le fond */
+@media (hover: hover) {
+  .promo-card:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgb(16, 16, 18); /* = 4 % de blanc sur le fond */
+  }
 }
 
 .promo-header {
@@ -1382,10 +1399,12 @@ body {
   transition: all 0.3s ease;
 }
 
-.promo-card:hover .promo-btn {
-  background: #fff;
-  color: #000;
-  transform: scale(1.05);
+@media (hover: hover) {
+  .promo-card:hover .promo-btn {
+    background: #fff;
+    color: #000;
+    transform: scale(1.05);
+  }
 }
 
 
@@ -1412,10 +1431,14 @@ body {
 
 /* Ombres tramées (ambient.js) : on garde le reflet intérieur des cartes */
 .previous-release-card.has-aura,
-.previous-release-card.has-aura:hover,
-.promo-card.has-aura,
-.promo-card.has-aura:hover {
+.promo-card.has-aura {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+@media (hover: hover) {
+  .previous-release-card.has-aura:hover,
+  .promo-card.has-aura:hover {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  }
 }
 
 
@@ -1531,11 +1554,17 @@ body {
   stroke-linejoin: round;
 }
 
-.platform-more-btn:hover,
 .platform-more-btn:focus-visible {
   color: #fff;
   border-color: rgba(255, 255, 255, 0.3);
   background-color: rgba(255, 255, 255, 0.03);
+}
+@media (hover: hover) {
+  .platform-more-btn:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.3);
+    background-color: rgba(255, 255, 255, 0.03);
+  }
 }
 
 /* Liens sociaux avec libellé, comme sur la home */

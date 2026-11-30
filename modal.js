@@ -90,10 +90,6 @@
       opacity: 1;
     }
 
-    .modal-card.keyboard-up {
-      transform: translate(-50%, -65%) scale(1) !important;
-    }
-
     .modal-icon {
       width: 48px;
       height: 48px;
@@ -251,8 +247,10 @@
       box-shadow: 0 8px 30px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.6);
     }
 
-    .modal-card .cta-btn:hover {
-      transform: translateY(-2px) scale(1.01);
+    @media (hover: hover) {
+      .modal-card .cta-btn:hover {
+        transform: translateY(-2px) scale(1.01);
+      }
     }
 
     .modal-card .cta-btn:active {
@@ -327,9 +325,11 @@
       transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .btn-later:hover {
-      border-color: var(--t2, rgba(240, 240, 248, 0.75)) !important;
-      color: var(--t2, rgba(240, 240, 248, 0.75)) !important;
+    @media (hover: hover) {
+      .btn-later:hover {
+        border-color: var(--t2, rgba(240, 240, 248, 0.75)) !important;
+        color: var(--t2, rgba(240, 240, 248, 0.75)) !important;
+      }
     }
 
     /* ── Refonte UI : poignée, bouton fermer, sélecteur plus grand ── */
@@ -368,11 +368,17 @@
       stroke-linecap: round;
     }
 
-    .modal-close:hover,
     .modal-close:focus-visible {
       color: #fff;
       background: rgba(255, 255, 255, 0.1);
       border-color: rgba(255, 255, 255, 0.25);
+    }
+    @media (hover: hover) {
+      .modal-close:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.25);
+      }
     }
 
     .option-btn {
@@ -595,15 +601,23 @@
       height: 12px;
     }
 
-    .listen-hero:hover .listen-page,
     .listen-hero:focus-visible .listen-page {
       color: #fff;
       border-color: rgba(255, 255, 255, 0.3);
       background: rgba(255, 255, 255, 0.06);
     }
+    @media (hover: hover) {
+      .listen-hero:hover .listen-page {
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.06);
+      }
+    }
 
-    .listen-hero:hover .listen-cover {
-      transform: scale(1.03);
+    @media (hover: hover) {
+      .listen-hero:hover .listen-cover {
+        transform: scale(1.03);
+      }
     }
 
     /* Boutons des plateformes */
@@ -651,11 +665,17 @@
     .listen-btn[data-platform="apple"] .lb-icon { color: #fff; }
     .listen-btn[data-platform="apple"] svg { fill: none; stroke: currentColor; stroke-width: 2.2; }
 
-    .listen-btn:hover,
     .listen-btn:focus-visible {
       background: rgba(255, 255, 255, 0.09);
       border-color: rgba(255, 255, 255, 0.22);
       transform: translateY(-2px);
+    }
+    @media (hover: hover) {
+      .listen-btn:hover {
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(255, 255, 255, 0.22);
+        transform: translateY(-2px);
+      }
     }
 
     .listen-btn:active {
@@ -681,36 +701,61 @@
     }
 
     /* Téléphone : volet qui monte du bas (comme la fenêtre d'écoute) */
+    /* Téléphone : carte flottante posée en haut de l'écran, là où elle reste
+       visible une fois le clavier ouvert. Elle ne bouge jamais avec le clavier
+       (qui vient simplement se placer en dessous). */
     @media (max-width: 640px) {
-      .modal-card {
-        top: auto;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        max-width: none;
-        border-radius: 28px 28px 0 0;
-        border-bottom: none;
-        padding: 30px 22px calc(26px + env(safe-area-inset-bottom, 0px));
-        transform: translate3d(0, 100%, 0);
-        opacity: 1;
-        max-height: 92vh;
-        /* le volet monte comme une feuille iOS ; le clavier le pousse en douceur */
-        transition: transform .5s cubic-bezier(0.22, 1, 0.36, 1);
+      .modal-ov {
+        align-items: flex-start;
       }
 
-      .modal-ov.active .modal-card,
-      .modal-card.keyboard-up {
-        /* au-dessus du clavier : déplacement (transform), jamais « bottom » */
-        transform: translate3d(0, calc(-1 * var(--kb-offset, 0px)), 0) !important;
+      .modal-card {
+        top: calc(env(safe-area-inset-top, 0px) + 14px);
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-width: none;
+        border-radius: 26px;
+        padding: 28px 22px 24px;
+        transform: translate3d(0, -18px, 0) scale(0.96);
+        opacity: 0;
+        max-height: calc(100vh - 28px - env(safe-area-inset-top, 0px));
+        max-height: calc(100svh - 28px - env(safe-area-inset-top, 0px));
+        transform-origin: 50% 0;
+        transition: transform .45s cubic-bezier(0.16, 1, 0.3, 1), opacity .3s ease;
+      }
+
+      .modal-ov.active .modal-card {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 1;
       }
 
       .modal-handle {
-        display: block;
+        display: none;
+      }
+
+      /* Compacte : le champ et le bouton restent au-dessus du clavier
+         (l'icône Instagram / TikTok est déjà dans les onglets) */
+      .modal-card .modal-icon {
+        display: none !important;
+      }
+
+      .modal-card .modal-title-text {
+        padding: 0 34px;
+      }
+
+      .modal-card .modal-text {
+        margin-bottom: 18px;
+      }
+
+      .modal-card .option-toggle,
+      .modal-card .input-group {
+        margin-bottom: 16px;
       }
 
       .modal-close {
-        top: 16px;
-        right: 16px;
+        top: 14px;
+        right: 14px;
       }
     }
 
@@ -919,7 +964,6 @@
 
     // Éléments du DOM
     const card = modal.querySelector('.modal-card');
-    const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const modalMainIcon = document.getElementById('modal-main-icon');
     const modalContent = document.getElementById('modal-content');
     const modalSuccess = document.getElementById('modal-success');
@@ -991,14 +1035,6 @@
           inp.blur();
           submitPreSave();
         }
-      });
-
-      inp.addEventListener('focus', () => {
-        if (window.innerWidth < 640) card.classList.add('keyboard-up');
-      });
-
-      inp.addEventListener('blur', () => {
-        card.classList.remove('keyboard-up');
       });
 
       inp.addEventListener('input', () => {
@@ -1088,7 +1124,6 @@
       modal.classList.remove('active');
       document.documentElement.classList.remove('modal-open');
       modal.setAttribute('aria-hidden', 'true');
-      card.classList.remove('keyboard-up');
       isBackdropClick = false;
     }
 
@@ -1138,22 +1173,6 @@
       listenCard.hidden = false;
     }
 
-    // Téléphone : le volet reste au-dessus du clavier
-    if (window.visualViewport) {
-      let kbRaf = 0, kbLast = '';
-      const placeAboveKeyboard = () => {
-        if (kbRaf) return;                               // une mesure par image au plus
-        kbRaf = requestAnimationFrame(() => {
-          kbRaf = 0;
-          const vv = window.visualViewport;
-          const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-          const v = covered > 60 ? Math.round(covered) + 'px' : '0px';
-          if (v !== kbLast) { kbLast = v; card.style.setProperty('--kb-offset', v); }
-        });
-      };
-      window.visualViewport.addEventListener('resize', placeAboveKeyboard);
-      window.visualViewport.addEventListener('scroll', placeAboveKeyboard);
-    }
 
 
     modal.addEventListener('mousedown', (e) => {
@@ -1203,15 +1222,13 @@
 
       showModal();
 
-      // Le clavier n'arrive qu'une fois le volet en place (sinon les deux
-      // mouvements se télescopent et l'ouverture saccade)
-      setTimeout(() => {
-        if (!isSubmitted && modal.classList.contains('active')) {
-          handleInput.focus({ preventScroll: true });
-          const len = handleInput.value.length;
-          handleInput.setSelectionRange?.(len, len);
-        }
-      }, REDUCE ? 50 : 480);
+      // Curseur dans le champ TOUT DE SUITE, pendant le tap : sur iPhone, Safari
+      // n'ouvre le clavier que si le focus est donné pendant le geste lui-même
+      // (un focus différé place le curseur mais laisse le clavier fermé).
+      // La carte est fixe en haut : le clavier qui monte ne la déplace pas.
+      try { handleInput.focus({ preventScroll: true }); } catch (_) { handleInput.focus(); }
+      const len = handleInput.value.length;
+      handleInput.setSelectionRange?.(len, len);
     };
 
     function showModal() {

@@ -642,7 +642,8 @@
       r.style.top = (e.clientY - rect.top - sz / 2) + 'px';
       this.appendChild(r);
       r.addEventListener('animationend', () => r.remove());
-      setTimeout(() => { if (window.openPreSaveModal) window.openPreSaveModal(rel); }, 120);
+      // ouverture immédiate (pendant le tap) : sur iPhone, le clavier s'ouvre aussitôt
+      if (window.openPreSaveModal) window.openPreSaveModal(rel);
     });
   }
 

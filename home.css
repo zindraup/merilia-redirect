@@ -113,8 +113,10 @@ body {
   gap: 6px;
 }
 
-.nav-link:hover {
-  color: #fff;
+@media (hover: hover) {
+  .nav-link:hover {
+    color: #fff;
+  }
 }
 
 .nav-pill-btn {
@@ -125,9 +127,11 @@ body {
   color: var(--silver-bright);
 }
 
-.nav-pill-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.25);
+@media (hover: hover) {
+  .nav-pill-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
 }
 
 /* ============================================
@@ -225,11 +229,13 @@ body {
   .hero-artwork-frame { animation: fadeInUp .8s .2s both; }
 }
 
-.hero-artwork-frame:hover {
-  transform: translateY(-3px) scale(1.015);
-  box-shadow:
-    0 22px 55px rgba(0, 0, 0, 0.85),
-    0 0 45px rgba(220, 220, 255, 0.18);
+@media (hover: hover) {
+  .hero-artwork-frame:hover {
+    transform: translateY(-3px) scale(1.015);
+    box-shadow:
+      0 22px 55px rgba(0, 0, 0, 0.85),
+      0 0 45px rgba(220, 220, 255, 0.18);
+  }
 }
 
 /* Le zoom du survol reste à l'intérieur du cadre */
@@ -248,8 +254,10 @@ body {
   transition: transform 0.6s var(--ease);
 }
 
-.hero-artwork-frame:hover .hero-artwork-img {
-  transform: scale(1.0075);
+@media (hover: hover) {
+  .hero-artwork-frame:hover .hero-artwork-img {
+    transform: scale(1.0075);
+  }
 }
 
 /* Titres & Typographie Hero */
@@ -327,9 +335,11 @@ body {
   50% { background-position: 100% 50%; }
 }
 
-.hero-cta-btn:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 25px rgba(220, 220, 255, 0.22);
+@media (hover: hover) {
+  .hero-cta-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 25px rgba(220, 220, 255, 0.22);
+  }
 }
 
 .hero-cta-btn:active {
@@ -366,11 +376,13 @@ body {
   transition: all 0.25s var(--ease);
 }
 
-.quick-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.25);
-  color: #fff;
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .quick-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #fff;
+    transform: translateY(-2px);
+  }
 }
 
 .quick-icon-btn svg {
@@ -477,11 +489,13 @@ body {
   cursor: pointer;
 }
 
-.release-card:hover {
-  background-color: rgb(16, 16, 18); /* = 4 % de blanc sur le fond */
-  border-color: var(--card-hover-border);
-  transform: translateY(-4px);
-  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.5), 0 0 25px rgba(220, 220, 240, 0.08);
+@media (hover: hover) {
+  .release-card:hover {
+    background-color: rgb(16, 16, 18); /* = 4 % de blanc sur le fond */
+    border-color: var(--card-hover-border);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 35px rgba(0, 0, 0, 0.5), 0 0 25px rgba(220, 220, 240, 0.08);
+  }
 }
 
 .release-card-cover-wrap {
@@ -502,8 +516,10 @@ body {
   transition: transform 0.4s var(--ease);
 }
 
-.release-card:hover .release-card-img {
-  transform: scale(1.04);
+@media (hover: hover) {
+  .release-card:hover .release-card-img {
+    transform: scale(1.04);
+  }
 }
 
 /* Overlay bouton écouter sur la pochette */
@@ -540,12 +556,16 @@ body {
   margin-left: 2px;
 }
 
-.release-card:hover .card-play-overlay {
-  opacity: 1;
+@media (hover: hover) {
+  .release-card:hover .card-play-overlay {
+    opacity: 1;
+  }
 }
 
-.release-card:hover .card-play-bubble {
-  transform: scale(1);
+@media (hover: hover) {
+  .release-card:hover .card-play-bubble {
+    transform: scale(1);
+  }
 }
 
 .release-card-body {
@@ -628,16 +648,26 @@ body {
   transition: transform 0.3s var(--ease);
 }
 
-.card-action-page-link:hover,
 .card-action-page-link:focus-visible {
   color: #fff;
   background-color: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.28);
 }
+@media (hover: hover) {
+  .card-action-page-link:hover {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+}
 
-.card-action-page-link:hover svg,
 .card-action-page-link:focus-visible svg {
   transform: translate(1.5px, -1.5px);
+}
+@media (hover: hover) {
+  .card-action-page-link:hover svg {
+    transform: translate(1.5px, -1.5px);
+  }
 }
 
 /* ============================================
@@ -726,9 +756,11 @@ body {
   transition: all 0.2s ease;
 }
 
-.footer-social-link:hover {
-  color: #fff;
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .footer-social-link:hover {
+    color: #fff;
+    transform: translateY(-2px);
+  }
 }
 
 .footer-social-link svg {
@@ -857,9 +889,11 @@ body {
   transition: all 0.2s ease;
 }
 
-.sheet-close-btn:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+@media (hover: hover) {
+  .sheet-close-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
 }
 
 .sheet-platforms-list {
@@ -881,10 +915,12 @@ body {
   transition: all 0.25s var(--ease);
 }
 
-.sheet-platform-row:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateX(3px);
+@media (hover: hover) {
+  .sheet-platform-row:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateX(3px);
+  }
 }
 
 .sheet-platform-left {
@@ -936,10 +972,15 @@ body {
   transition: transform 0.3s var(--ease), opacity 0.3s var(--ease);
 }
 
-.sheet-platform-row:hover .sheet-platform-action svg,
 .sheet-platform-row:focus-visible .sheet-platform-action svg {
   opacity: 1;
   transform: translateX(2px);
+}
+@media (hover: hover) {
+  .sheet-platform-row:hover .sheet-platform-action svg {
+    opacity: 1;
+    transform: translateX(2px);
+  }
 }
 
 .sheet-page-footer {
@@ -978,16 +1019,26 @@ body {
   transition: transform 0.3s var(--ease);
 }
 
-.sheet-dedicated-link:hover,
 .sheet-dedicated-link:focus-visible {
   color: #fff;
   background-color: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.28);
 }
+@media (hover: hover) {
+  .sheet-dedicated-link:hover {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+}
 
-.sheet-dedicated-link:hover svg,
 .sheet-dedicated-link:focus-visible svg {
   transform: translate(1.5px, -1.5px);
+}
+@media (hover: hover) {
+  .sheet-dedicated-link:hover svg {
+    transform: translate(1.5px, -1.5px);
+  }
 }
 
 /* Couleurs de marque plateformes */
